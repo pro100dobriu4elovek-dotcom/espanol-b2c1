@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажёр Español B2–C1</title>
+<meta name="claude:search" content="Тренажёр разговорного испанского уровня B2–C1: монологи по темам с таймером, распознаванием речи и автоматической проверкой нужных выражений, образцы текстов с озвучкой и режимом пересказа, карточки с фразеологизмами Испании и Аргентины, клише и синонимы к базовым словам. Похоже на разговорный клуб и Anki в одном приложении, в терракотовых и небесно-голубых тонах.">
+<meta name="theme-color" content="#b8432b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1311);--ink:light-dark(#1f1a17,#f4ece6);--soft:light-dark(#6e655e,#b9aca2);--line:light-dark(#ece3da,#3a2c26);--card:light-dark(#fbf6f1,#251b17);--acc:#b8432b;--acc-ink:#fff;--sky:light-dark(#2b74b8,#8cc2f0);--sun:#f2b632;--ok:light-dark(#1f7a4d,#6fd3a0);--hi:light-dark(#d5e8f8,#1f3a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--card);cursor:pointer;font-weight:700}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.main{background:var(--acc);color:var(--acc-ink)}
+button.ghost{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+header{background:var(--acc);color:#fff;padding:18px max(16px,4vw) 0;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:var(--sun);opacity:.95}
+header::before{content:"";position:absolute;right:70px;top:46px;width:70px;height:70px;border-radius:50%;background:#8cc2f0;z-index:1}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:2;max-width:1100px;margin:auto}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0;font-weight:800}
+header select{background:#fff;color:#1f1a17;border:0}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:14px auto 0;position:relative;z-index:2;scrollbar-width:none}
+nav button{flex:none;background:none;color:#fff;border-radius:12px 12px 0 0;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1100px;margin:auto;padding:20px max(16px,4vw) 60px}
+h2{font-size:24px;line-height:1.15;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--soft);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:20px;padding:18px}
+.q{font-size:clamp(20px,3.4vw,26px);line-height:1.25;font-weight:800;margin:6px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-size:14px;font-weight:700}
+.chip.on{background:var(--ok);color:var(--bg);box-shadow:none}
+.chip.miss{box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}
+.timer{font-size:clamp(48px,10vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:8px 0}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+textarea{width:100%;min-height:170px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:12px;font-size:16px;line-height:1.5;resize:vertical}
+.hint{font-size:14px;color:var(--soft);margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--bg);border-radius:14px;padding:10px}.stats b{display:block;font-size:28px;line-height:1.1}.stats span{font-size:13px;color:var(--soft)}
+.rep li{margin:6px 0}
+.syns{font-size:14px;color:var(--soft)}
+mark{background:var(--hi);color:inherit;border-radius:4px;padding:0 2px}
+.text p{font-size:18px;line-height:1.65;margin:0 0 14px}
+.text b{color:var(--acc)}
+.text.retell span.n{filter:blur(5px);user-select:none}
+.text p.speaking{background:var(--hi);border-radius:8px}
+.note{font-size:14px;color:var(--soft)}
+.card{background:var(--card);border-radius:24px;min-height:260px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.card .f{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.2}
+.card .b{font-size:18px}
+.card .e{font-size:16px;color:var(--soft);font-style:italic}
+.card .e b{color:var(--acc);font-style:italic}
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.learn button{min-height:54px}
+.prog{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin:10px 0}
+.list>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.list .w{font-weight:800;color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--line);margin-left:4px;vertical-align:2px}
+.tag.AR{background:#d5e6f5;color:#1d5486}.tag.ES{background:#f6d7cf;color:#8f2d18}.tag.lv{background:var(--ink);color:var(--bg)}
+input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;margin-bottom:8px}
+.hist{display:grid;gap:6px;margin-top:8px}.hist div{display:grid;grid-template-columns:88px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px}
+.hist i{display:block;height:12px;border-radius:6px;background:var(--sky)}
+.gr{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:0 0 18px}.gr p{margin:4px 0}.gr li b{color:var(--acc)}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}label.ck input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow"><h1>Español B2–C1</h1>
+  <select id="variant" aria-label="Вариант языка"><option value="AR">Аргентина</option><option value="ES">Испания</option></select></div>
+ <nav role="tablist" id="tabs">
+  <button role="tab" data-v="mono" aria-selected="true">Монолог</button>
+  <button role="tab" data-v="texts">Тексты</button>
+  <button role="tab" data-v="cards">Карточки</button>
+  <button role="tab" data-v="ref">Справочник</button>
+ </nav>
+</header>
+<main>
+<section id="v-mono">
+ <div class="grid">
+  <div>
+   <div class="row"><select id="topic" aria-label="Тема"></select><button class="ghost" id="nextq">Другой вопрос</button></div>
+   <p class="q" id="question"></p>
+   <h3>Используйте в ответе</h3>
+   <div class="chips" id="targets"></div>
+   <p class="hint">Цель: все фишки зелёные. Они загораются, когда выражение появляется в вашем тексте.</p>
+   <div class="panel">
+    <div class="row" style="justify-content:space-between"><div class="timer" id="clock">1:30</div>
+     <select id="dur" aria-label="Длительность"><option value="60">1 минута</option><option value="90" selected>1,5 минуты</option><option value="120">2 минуты</option><option value="180">3 минуты</option></select></div>
+    <div class="bar"><i id="tbar"></i></div>
+    <div class="row"><button class="main" id="go">Начать монолог</button><button class="ghost" id="mic" hidden>Распознавать речь</button><button class="ghost" id="rec" hidden>Записать голос</button></div>
+    <audio id="play" controls hidden style="width:100%;margin-top:10px"></audio>
+   </div>
+  </div>
+  <div>
+   <label for="speech"><h3 style="margin-top:0">Ваш монолог текстом</h3></label>
+   <textarea id="speech" placeholder="Говорите — текст появится здесь. Или нажмите на микрофон на клавиатуре телефона и надиктуйте."></textarea>
+   <p class="hint" id="michint">Распознавание проверяет беглость и нужные выражения. Ошибки в окончаниях оно часто «исправляет» само, поэтому слушайте и свою запись.</p>
+   <div class="row"><button class="main" id="check">Проверить</button><button class="ghost" id="clear">Очистить</button></div>
+   <div id="report" hidden>
+    <div class="stats"><div><b id="sWords">0</b><span>слов</span></div><div><b id="sWpm">—</b><span>слов в минуту</span></div><div><b id="sVar">0%</b><span>разнообразие лексики</span></div></div>
+    <ul class="rep" id="repList"></ul>
+   </div>
+   <h3>Чек-лист</h3><div id="checklist"></div>
+   <h3>Ваш прогресс</h3><div class="hist" id="hist"><p class="hint">Здесь появятся ваши монологи после первой проверки.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="v-texts" hidden>
+ <div class="row"><select id="ttopic" aria-label="Текст"></select>
+  <button class="main" id="say">Слушать</button><button class="ghost" id="slow">Медленно</button><button class="ghost" id="retell" aria-pressed="false">Режим пересказа</button></div>
+ <p class="note" id="tnote"></p>
+ <div class="grid" style="margin-top:10px">
+  <div class="text" id="ttext"></div>
+  <div><div class="panel"><h3 style="margin-top:0">Ключевые выражения</h3><div class="list" id="texp"></div></div></div>
+ </div>
+</section>
+
+<section id="v-cards" hidden>
+ <div class="row"><select id="deck" aria-label="Колода"></select><select id="dir" aria-label="Направление"><option value="ru">С русского на испанский</option><option value="es">С испанского на русский</option></select></div>
+ <div class="prog"><span id="cnum"></span><span id="clearned"></span></div>
+ <div class="card" id="card" tabindex="0"><div class="f" id="cf"></div><div class="b" id="cb" hidden></div><div class="e" id="ce" hidden></div></div>
+ <div class="row" style="margin-top:12px;justify-content:center"><button class="main" id="show">Показать ответ</button><button class="ghost" id="csay">Озвучить</button></div>
+ <div class="learn" id="grade" hidden><button class="ghost" id="no">Ещё учу</button><button class="main" id="yes">Знаю</button></div>
+ <p class="hint">«Знаю» отодвигает карточку дальше, «Ещё учу» возвращает её вперёд. Карточка считается выученной после трёх «Знаю» подряд.</p>
+</section>
+
+<section id="v-ref" hidden>
+ <div class="row"><select id="rsec" aria-label="Раздел"><option value="syn">Синонимы к базовым словам</option><option value="cli">Клише для монолога</option><option value="idi">Фразеологизмы</option><option value="gra">Грамматика C1</option></select></div>
+ <input type="search" id="rq" placeholder="Поиск по испанскому или русскому" style="margin-top:10px">
+ <div class="list" id="rlist"></div>
+</section>
+</main>
+<script id="data" type="application/json">{"SYNONYMS": [["pero", "но", [["sin embargo", "B2", "нейтр.", "Me encanta la ciudad; **sin embargo**, no podría vivir allí todo el año.", "Я обожаю этот город; тем не менее жить там круглый год я бы не смог."], ["aun así", "B2", "нейтр.", "Llovía muchísimo; **aun así**, salimos a pasear.", "Лил сильный дождь, и всё же мы пошли гулять."], ["en cambio", "B2", "нейтр.", "Mi hermano es muy tranquilo; yo, **en cambio**, no paro.", "Мой брат очень спокойный, а я, наоборот, не могу усидеть на месте."], ["lo que pasa es que", "B2", "разг.", "Me encantaría ir, **lo que pasa es que** mañana trabajo.", "Я бы с радостью, просто завтра я работаю."], ["ahora bien", "C1", "аргументация", "La idea es buena. **Ahora bien**, ¿quién la va a pagar?", "Идея хорошая. Вот только кто за неё заплатит?"], ["no obstante", "C1", "книжн.", "El proyecto es ambicioso. **No obstante**, es viable.", "Проект амбициозный. Тем не менее он осуществим."], ["si bien", "C1", "нейтр.", "**Si bien** es caro, merece la pena.", "Хотя это и дорого, оно того стоит."]]], ["creo que / pienso que", "я думаю, что", [["considero que", "B2", "нейтр.", "**Considero que** la educación debería ser gratuita.", "Я считаю, что образование должно быть бесплатным."], ["tengo la impresión de que", "B2", "нейтр.", "**Tengo la impresión de que** la gente lee cada vez menos.", "У меня впечатление, что люди читают всё меньше."], ["me da la sensación de que", "B2", "разг.", "**Me da la sensación de que** no nos están diciendo todo.", "Мне кажется, нам говорят не всё."], ["estoy convencido/a de que", "B2", "уверенно", "**Estoy convencida de que** saldrá bien.", "Я убеждена, что всё получится."], ["a mi modo de ver / a mi juicio", "C1", "нейтр.", "**A mi modo de ver**, el problema es otro.", "На мой взгляд, проблема в другом."], ["me inclino a pensar que", "C1", "осторожно", "**Me inclino a pensar que** fue un malentendido.", "Я склоняюсь к тому, что это было недоразумение."], ["intuyo que", "C1", "нейтр.", "**Intuyo que** no le gustó la propuesta.", "Чутьё подсказывает, что предложение ему не понравилось."]]], ["me parece", "мне кажется / по-моему", [["me resulta + прил.", "B2", "нейтр.", "**Me resulta** difícil entender su postura.", "Мне трудно понять его позицию."], ["se me hace + прил.", "B2", "Лат. Ам., AR", "**Se me hace** raro verte tan serio.", "Мне странно видеть тебя таким серьёзным."], ["da la impresión de que", "B2", "нейтр.", "**Da la impresión de que** nadie se hace cargo.", "Создаётся впечатление, что никто не берёт ответственность."], ["por lo visto", "B2", "разг.", "**Por lo visto**, van a subir los precios.", "Судя по всему, цены поднимут."], ["todo indica que", "C1", "книжн.", "**Todo indica que** la situación mejorará.", "Всё указывает на то, что ситуация улучшится."]]], ["no me gusta", "мне не нравится", [["no me convence", "B2", "нейтр.", "La propuesta **no me convence** del todo.", "Предложение меня не до конца убеждает."], ["no es lo mío", "B2", "разг.", "Bailar **no es lo mío**.", "Танцы — это не моё."], ["no soporto / no aguanto", "B2", "сильно", "**No soporto** la gente impuntual.", "Терпеть не могу непунктуальных людей."], ["no me hace gracia", "B2", "ES, разг.", "**No me hace** ninguna **gracia** trabajar el domingo.", "Работать в воскресенье мне совсем не улыбается."], ["no me va", "B2", "ES, разг.", "La música electrónica **no me va**.", "Электронная музыка — не моё."], ["no me copa", "B2", "AR, разг.", "**No me copa** mucho la idea.", "Мне не очень нравится эта идея."], ["me da pereza / me da fiaca", "B2", "ES / AR", "**Me da fiaca** salir con este frío.", "Лень выходить в такой холод."], ["no me termina de convencer", "C1", "мягко", "El final de la película **no me termina de convencer**.", "Концовка фильма меня не совсем убеждает."], ["detesto / me horroriza", "C1", "очень сильно", "**Me horroriza** la idea de mudarme otra vez.", "Меня ужасает мысль о новом переезде."]]], ["me gusta / me encanta", "мне нравится", [["me apasiona / me fascina", "B2", "нейтр.", "**Me apasiona** la historia latinoamericana.", "Я увлечён историей Латинской Америки."], ["disfruto (de)", "B2", "нейтр.", "**Disfruto** muchísimo cocinando para amigos.", "Мне очень нравится готовить для друзей."], ["me llama mucho la atención", "B2", "нейтр.", "**Me llama mucho la atención** su forma de hablar.", "Меня очень привлекает его манера говорить."], ["me mola", "B2", "ES, разг.", "Este barrio **me mola** mucho.", "Мне очень нравится этот район."], ["me copa", "B2", "AR, разг.", "**Me copa** ese lugar.", "Мне нравится это место."], ["siento debilidad por", "C1", "нейтр.", "**Siento debilidad por** el dulce de leche.", "У меня слабость к дульсе де лече."]]], ["muy", "очень", [["realmente / verdaderamente", "B2", "нейтр.", "Fue una experiencia **realmente** útil.", "Это был по-настоящему полезный опыт."], ["sumamente", "C1", "книжн.", "Es un tema **sumamente** delicado.", "Это крайне деликатная тема."], ["de lo más + прил.", "C1", "нейтр.", "La charla fue **de lo más** interesante.", "Беседа была интереснейшей."], ["la mar de", "C1", "ES, разг.", "Se quedó **la mar de** contenta.", "Она осталась страшно довольна."], ["re + прил.", "B2", "AR, разг.", "La película está **re** buena.", "Фильм очень хороший."], ["súper / requete-", "B2", "разг.", "Es **súper** fácil.", "Это суперпросто."]]], ["bueno / malo", "хороший / плохой", [["estupendo, magnífico, excelente", "B2", "нейтр.", "Hiciste un trabajo **estupendo**.", "Ты отлично поработал."], ["valioso, provechoso", "C1", "нейтр.", "Fue un intercambio muy **provechoso**.", "Это был очень полезный обмен."], ["bárbaro", "B2", "AR, разг.", "—¿Nos vemos a las ocho? —¡**Bárbaro**!", "— Увидимся в восемь? — Отлично!"], ["pésimo, lamentable", "B2", "нейтр.", "El servicio fue **pésimo**.", "Обслуживание было ужасным."], ["flojo", "B2", "разг.", "El segundo libro es más **flojo**.", "Вторая книга слабее."], ["nefasto", "C1", "книжн.", "Tuvo consecuencias **nefastas**.", "Это имело губительные последствия."]]], ["importante", "важный", [["fundamental, esencial", "B2", "нейтр.", "Es **fundamental** dormir bien.", "Хорошо спать — это основа."], ["clave", "B2", "нейтр.", "Es un momento **clave** de mi vida.", "Это ключевой момент моей жизни."], ["imprescindible", "B2", "нейтр.", "La práctica oral es **imprescindible**.", "Устная практика необходима."], ["crucial, primordial", "C1", "книжн.", "Es **primordial** proteger los datos.", "Защита данных первостепенна."], ["no es moco de pavo", "C1", "идиома", "Aprender un idioma a los 40 **no es moco de pavo**.", "Выучить язык в 40 — это не шутки."]]], ["problema", "проблема", [["inconveniente", "B2", "нейтр.", "El único **inconveniente** es el precio.", "Единственный минус — цена."], ["dificultad, obstáculo", "B2", "нейтр.", "Superamos muchos **obstáculos**.", "Мы преодолели много препятствий."], ["reto, desafío", "B2", "позитивно", "Mudarme sola fue todo un **reto**.", "Переехать одной было настоящим вызовом."], ["contratiempo", "C1", "нейтр.", "Tuvimos un pequeño **contratiempo**.", "У нас случилась небольшая неприятность."], ["la pega", "B2", "ES, разг.", "**La pega** es que está lejos.", "Минус в том, что это далеко."], ["el bardo / el quilombo", "B2", "AR, разг. (quilombo грубовато)", "Se armó un **quilombo** bárbaro.", "Поднялся страшный бардак."]]], ["cosa", "вещь, штука (слово-паразит)", [["asunto, cuestión", "B2", "нейтр.", "Es una **cuestión** de tiempo.", "Это вопрос времени."], ["tema", "B2", "нейтр.", "El **tema** del dinero siempre es complicado.", "Тема денег всегда сложная."], ["aspecto, factor", "B2", "нейтр.", "Otro **aspecto** importante es el clima.", "Ещё один важный аспект — климат."], ["elemento", "C1", "книжн.", "Es un **elemento** clave del proyecto.", "Это ключевой элемент проекта."]]], ["decir", "сказать, говорить", [["comentar, mencionar", "B2", "нейтр.", "Como **comenté** antes, ...", "Как я уже говорил, ..."], ["señalar, destacar, subrayar", "C1", "нейтр.", "Me gustaría **subrayar** un detalle.", "Хотел бы подчеркнуть одну деталь."], ["afirmar, sostener", "C1", "книжн.", "Hay expertos que **sostienen** lo contrario.", "Есть эксперты, которые утверждают обратное."], ["plantear", "C1", "нейтр.", "Quiero **plantear** una pregunta.", "Хочу поставить вопрос."], ["reconocer, admitir", "B2", "нейтр.", "**Reconozco** que me equivoqué.", "Признаю, что ошибся."]]], ["hacer", "делать", [["realizar", "B2", "нейтр.", "**Realizamos** una encuesta.", "Мы провели опрос."], ["llevar a cabo", "C1", "книжн.", "Es difícil **llevar a cabo** este plan.", "Этот план трудно осуществить."], ["elaborar", "C1", "нейтр.", "**Elaboramos** un informe.", "Мы составили отчёт."], ["emprender", "C1", "нейтр.", "Decidió **emprender** un viaje largo.", "Он решил отправиться в долгое путешествие."]]], ["porque", "потому что", [["ya que, dado que", "B2", "нейтр.", "No salimos, **ya que** hacía frío.", "Мы не пошли, так как было холодно."], ["como (в начале фразы)", "B2", "нейтр.", "**Como** no tenía tiempo, no fui.", "Поскольку у меня не было времени, я не пошёл."], ["puesto que", "C1", "книжн.", "**Puesto que** nadie se opone, seguimos.", "Поскольку никто не возражает, продолжаем."], ["debido a / a causa de", "B2", "нейтр.", "Se canceló **debido a**l mal tiempo.", "Отменили из-за плохой погоды."], ["por culpa de", "B2", "негатив", "Llegué tarde **por culpa del** tráfico.", "Я опоздал из-за пробок."], ["en vista de que", "C1", "книжн.", "**En vista de que** no responden, llamaré.", "Раз они не отвечают, я позвоню."]]], ["por eso / entonces", "поэтому", [["así que, de modo que", "B2", "нейтр.", "Estaba cansado, **así que** me fui a dormir.", "Я устал, так что пошёл спать."], ["por lo tanto", "B2", "нейтр.", "No hay datos; **por lo tanto**, no podemos opinar.", "Данных нет, поэтому судить мы не можем."], ["por consiguiente, en consecuencia", "C1", "книжн.", "**En consecuencia**, subirán los precios.", "Как следствие, цены вырастут."], ["de ahí que + subj.", "C1", "нейтр.", "Es muy simpático; **de ahí que** todos lo quieran.", "Он очень обаятельный, поэтому все его любят."], ["total, que", "B2", "разг.", "**Total, que** perdimos el tren.", "Короче, мы опоздали на поезд."]]], ["también / además", "тоже / кроме того", [["asimismo, igualmente", "C1", "книжн.", "**Asimismo**, hay que considerar los costes.", "Кроме того, нужно учесть расходы."], ["no solo..., sino (que) también", "B2", "нейтр.", "**No solo** es barato, **sino también** práctico.", "Это не только дёшево, но и практично."], ["encima", "B2", "разг., с досадой", "Llegó tarde y **encima** se quejó.", "Опоздал, да ещё и жаловался."], ["por si fuera poco", "C1", "эмоц.", "Y **por si fuera poco**, empezó a llover.", "А в довершение всего пошёл дождь."], ["cabe añadir que", "C1", "книжн.", "**Cabe añadir que** el acceso es gratuito.", "Стоит добавить, что вход бесплатный."]]], ["en mi opinión", "по-моему", [["desde mi punto de vista", "B2", "нейтр.", "**Desde mi punto de vista**, tiene razón.", "С моей точки зрения, он прав."], ["personalmente / para mí", "B2", "нейтр.", "**Personalmente**, prefiero el campo.", "Лично я предпочитаю деревню."], ["a mi entender / a mi parecer", "C1", "нейтр.", "**A mi entender**, es un error.", "Насколько я понимаю, это ошибка."], ["en lo que a mí respecta", "C1", "книжн.", "**En lo que a mí respecta**, no hay problema.", "Что касается меня, проблем нет."], ["si me preguntás a mí", "B2", "AR, разг.", "**Si me preguntás a mí**, no vale la pena.", "Если спросишь меня — не стоит оно того."]]], ["por ejemplo", "например", [["sin ir más lejos", "C1", "живая речь", "**Sin ir más lejos**, ayer me pasó lo mismo.", "Да вот хотя бы вчера со мной было то же самое."], ["pongamos por caso", "C1", "нейтр.", "**Pongamos por caso** a un estudiante sin beca.", "Возьмём, к примеру, студента без стипендии."], ["un claro ejemplo de ello es", "C1", "книжн.", "**Un claro ejemplo de ello es** el turismo masivo.", "Яркий тому пример — массовый туризм."], ["como es el caso de", "B2", "нейтр.", "Algunos países, **como es el caso de** Chile, ...", "Некоторые страны, как, например, Чили, ..."]]]], "CLICHES": [["Начать", [["Me gustaría empezar diciendo que...", "Хотел бы начать с того, что..."], ["Para empezar / Antes que nada, ...", "Для начала / Прежде всего..."], ["El tema del que voy a hablar es...", "Тема, о которой я буду говорить, —..."], ["Es un tema que me toca de cerca, porque...", "Эта тема мне близка, потому что..."], ["A ver, ¿por dónde empiezo?", "Так, с чего бы начать?"]]], ["Выстроить структуру", [["En primer lugar... En segundo lugar... Por último...", "Во-первых... Во-вторых... Наконец..."], ["Por un lado... Por otro (lado)...", "С одной стороны... С другой..."], ["En cuanto a... / Con respecto a...", "Что касается..."], ["Pasando a otro aspecto, ...", "Переходя к другому аспекту..."], ["Volviendo a lo que decía, ...", "Возвращаясь к тому, что я говорил..."]]], ["Аргументировать", [["Lo que está claro es que...", "Ясно одно:..."], ["No cabe duda de que...", "Нет сомнений, что..."], ["Hay que tener en cuenta que...", "Нужно учитывать, что..."], ["Conviene recordar que...", "Стоит напомнить, что..."], ["El hecho de que + subj. demuestra que...", "Тот факт, что..., показывает, что..."], ["Lo que más me llama la atención es...", "Больше всего меня поражает..."]]], ["Возразить и уступить", [["Es verdad que..., pero...", "Правда, что..., но..."], ["Si bien..., ...", "Хотя..., ..."], ["Aunque + subj., ...", "Даже если..., ..."], ["Por mucho que + subj., ...", "Как бы ни..., ..."], ["Hay quien dice que..., pero yo...", "Некоторые говорят, что..., но я..."], ["No es que + subj., sino que + ind.", "Дело не в том, что..., а в том, что..."]]], ["Пояснить и перефразировать", [["Es decir, ... / O sea, ...", "То есть..."], ["Mejor dicho, ...", "Точнее говоря..."], ["Lo que quiero decir es que...", "Я хочу сказать, что..."], ["Dicho de otro modo / En otras palabras, ...", "Иначе говоря..."]]], ["Выиграть время", [["A ver... / Pues...", "Так... / Ну..."], ["Déjame pensar... / Dejame pensar (AR)", "Дай подумать..."], ["¿Cómo te diría?", "Как бы тебе сказать?"], ["¿Cómo se dice...? Bueno, lo que sería...", "Как это сказать...? Ну, что-то вроде..."], ["La verdad es que nunca me lo había planteado, pero...", "Честно говоря, я никогда об этом не задумывался, но..."]]], ["Предположить", [["Si yo fuera / fuese..., + condicional", "Если бы я был..., я бы..."], ["En el caso de que + subj., ...", "В случае если..."], ["Suponiendo que + subj., ...", "Если предположить, что..."], ["De haberlo sabido, + condicional compuesto", "Знай я это раньше, я бы..."], ["Me imagino que... / Puede que + subj.", "Полагаю, что... / Возможно, что..."]]], ["Оценить и выразить эмоцию", [["Me parece increíble que + subj.", "Мне кажется невероятным, что..."], ["Es una pena que + subj.", "Жаль, что..."], ["Me da rabia que + subj.", "Меня бесит, что..."], ["Lo que me preocupa es que...", "Меня беспокоит то, что..."], ["Me alegra que + subj.", "Меня радует, что..."]]], ["Завершить", [["En resumen / En definitiva, ...", "Подводя итог / В конечном счёте..."], ["En pocas palabras, ...", "Короче говоря..."], ["A modo de conclusión, ...", "В качестве вывода..."], ["Todo esto me lleva a pensar que...", "Всё это наводит меня на мысль, что..."], ["Al fin y al cabo, ...", "В конце концов..."]]]], "TOPICS": [{"title": "Vivir en el extranjero", "ru": "Жизнь за границей", "variant": "AR", "expressions": [["adaptarse a + сущ.", "адаптироваться к..."], ["salir de la zona de confort", "выйти из зоны комфорта"], ["echar de menos (ES) / extrañar (Лат. Ам.)", "скучать"], ["chocar (algo a alguien)", "шокировать, удивлять («me chocó»)"], ["agarrarle el gusto a algo (AR) / cogerle el gusto (ES)", "войти во вкус"], ["arreglárselas solo/a", "справляться самому"], ["dar por sentado", "принимать как должное"], ["sentirse como en casa", "чувствовать себя как дома"], ["el choque cultural", "культурный шок"], ["animarse a + inf.", "решиться на что-то"]], "vocab": [["mudarse", "переезжать"], ["radicarse (AR) / instalarse", "обосноваться"], ["el trámite", "бюрократическая процедура"], ["el permiso de residencia", "вид на жительство"], ["la nostalgia", "ностальгия"], ["el desarraigo", "оторванность от корней"], ["la costumbre", "обычай, привычка"], ["integrarse", "интегрироваться"], ["el / la extranjero/a", "иностранец"], ["afuera (AR)", "за границей"], ["los viejos (AR)", "родители (разг.)"], ["el bajón", "упадок духа"]], "text": "Vivir afuera fue, **sin lugar a dudas**, una de las experiencias que más me marcaron. Cuando llegué a Buenos Aires, **me costó bastante adaptarme**: **no tanto** por el idioma, **sino** por el ritmo de vida. Allá todo arranca tarde: se cena a las diez, y a nadie le llama la atención. **Al principio me chocaba**, pero con el tiempo **le agarré el gusto**.\n\nLo que más valoro es que **me obligó a salir de mi zona de confort**. Cuando estás lejos de tu gente, no te queda otra que **arreglártelas solo**, y eso te hace crecer muchísimo. **Si bien es cierto que** hubo momentos de bajón y de extrañar a la familia, **no me arrepiento para nada**.\n\n**Otra cosa que me sorprendió** fue lo abierta que es la gente. En cuanto conocés a alguien, ya te invita a un asado. **Sin ir más lejos**, a la semana de llegar, un compañero de trabajo me llevó a la casa de sus viejos. **Dudo que** eso pase tan rápido en otros países.\n\n**En definitiva**, vivir en otro país te cambia la mirada: **dejás de dar por sentado** muchas cosas y **te volvés** más flexible. **Si tuviera que** dar un consejo, diría que **vale la pena** animarse, **aunque dé** miedo.", "note": "Текст написан в аргентинском варианте: conocés, dejás, te volvés (voseo); afuera, viejos, agarrar. В испанском варианте было бы: conoces, dejas, te vuelves; en el extranjero, padres, coger.", "questions": ["¿Qué fue lo que más te costó al llegar a otro país?", "¿Qué costumbre local te chocó al principio y después te encantó?", "¿Qué echás de menos / extrañás de tu país cuando estás afuera?", "¿Volverías a vivir en el extranjero? ¿Por qué?", "Si un amigo quisiera mudarse, ¿qué consejos le darías?"]}, {"title": "El trabajo y la vida personal", "ru": "Работа и личная жизнь", "variant": "neutral", "expressions": [["conciliar la vida laboral y familiar", "совмещать работу и семью"], ["estar con el agua al cuello", "быть по горло в делах / в трудном положении"], ["echar horas (extra)", "работать сверхурочно"], ["estar quemado/a", "быть выгоревшим"], ["desconectar", "отключиться, отдохнуть от работы"], ["darse por hecho", "считаться само собой разумеющимся"], ["apostar por algo", "делать ставку на что-то"], ["salir ganando", "оказаться в выигрыше"], ["sentirse realizado/a", "чувствовать себя реализованным"], ["llevarse el trabajo a casa", "брать работу на дом"]], "vocab": [["la jornada (laboral)", "рабочий день"], ["el horario flexible", "гибкий график"], ["el teletrabajo", "удалённая работа"], ["el sueldo / el salario", "зарплата"], ["el ascenso", "повышение"], ["el / la jefe/a", "начальник"], ["el compañero de trabajo", "коллега"], ["la plantilla (ES)", "штат сотрудников"], ["el agotamiento", "истощение"], ["el derecho a la desconexión", "право на отключение"], ["la productividad", "продуктивность"], ["el laburo (AR)", "работа (разг.)"]], "text": "Hoy en día se habla mucho del equilibrio entre la vida laboral y la personal, y **no es para menos**. **Desde mi punto de vista**, el trabajo ocupa un lugar demasiado importante en nuestras vidas. **Por un lado**, es lógico: **gracias a** él tenemos estabilidad y, **en el mejor de los casos**, nos sentimos realizados. **Por otro**, muchas personas viven **con el agua al cuello**, **echan horas** sin cobrarlas y acaban **quemadas**.\n\n**Lo que más me preocupa es que** la tecnología **ha borrado la frontera** entre la oficina y la casa. Antes salías del trabajo y **desconectabas**; ahora el jefe te escribe a las once de la noche y **se da por hecho** que vas a contestar. **No es que esté** en contra del teletrabajo, **sino que** creo que hacen falta reglas claras.\n\n**Pongamos por caso** a mi amiga Laura: trabaja desde casa y, **en teoría**, tiene un horario flexible. **En la práctica**, nunca sabe cuándo termina su jornada. **De ahí que** cada vez más empresas **apuesten por** el derecho a la desconexión.\n\n**En resumen**, estoy convencido de que trabajar mejor no significa trabajar más. **Si las empresas lo tuvieran en cuenta**, todos **saldríamos ganando**.", "note": "Обратите внимание на пары «en teoría — en la práctica» и «por un lado — por otro»: они сразу делают монолог структурным.", "questions": ["¿Qué es para vos / para ti un buen trabajo?", "¿Preferís / Prefieres el teletrabajo o la oficina? Argumentá / Argumenta.", "¿Alguna vez estuviste quemado/a? ¿Cómo lo superaste?", "¿Debería existir la semana laboral de cuatro días?", "Si pudieras cambiar una cosa de tu trabajo, ¿qué cambiarías?"]}, {"title": "Las redes sociales", "ru": "Социальные сети", "variant": "neutral", "expressions": [["para bien y para mal", "и в хорошем, и в плохом смысле"], ["estar enganchado/a a", "подсесть на..."], ["pasar factura", "сказываться (негативно)"], ["perder de vista", "упускать из виду"], ["hacer scroll", "листать ленту"], ["con cabeza", "с умом"], ["ponerse límites", "ставить себе ограничения"], ["estar a nuestro servicio", "служить нам"], ["al revés", "наоборот"], ["no pasa por + inf.", "решение не в том, чтобы..."]], "vocab": [["la red social", "соцсеть"], ["el / la seguidor/a", "подписчик"], ["la publicación", "публикация, пост"], ["las notificaciones", "уведомления"], ["el algoritmo", "алгоритм"], ["la adicción", "зависимость"], ["la desinformación", "дезинформация"], ["los bulos (ES)", "фейки"], ["la intimidad / la privacidad", "частная жизнь"], ["el móvil (ES) / el celular (AR)", "телефон"], ["compartir", "делиться"], ["la autoestima", "самооценка"]], "text": "Las redes sociales **se han convertido en** una parte inseparable de nuestro día a día, **para bien y para mal**. **Hay quien sostiene que** nos acercan a los demás, y **en parte** tiene razón: gracias a ellas mantengo el contacto con amigos que viven en la otra punta del mundo.\n\n**Ahora bien**, **no hay que perder de vista** el lado oscuro. **Por mucho que digamos** que las controlamos, la realidad es que **están diseñadas para engancharnos**. Pasamos horas haciendo scroll sin darnos cuenta, y eso **pasa factura** a nuestra concentración. **Más de una vez me ha pasado que** abro el móvil para mirar la hora y, veinte minutos después, sigo enganchado a vídeos que ni siquiera me interesan.\n\n**Otro aspecto que conviene tener en cuenta** es la imagen que proyectamos. Todo el mundo muestra solo lo mejor de su vida, **lo cual** genera comparaciones injustas, sobre todo entre los más jóvenes.\n\n**A mi modo de ver**, la solución **no pasa por** prohibirlas, **sino por** aprender a usarlas **con cabeza**. **Si cada uno se pusiera límites**, como apagar las notificaciones o no mirar el móvil antes de dormir, **ganaríamos** en calidad de vida. **Al fin y al cabo**, la tecnología debería estar a nuestro servicio, y no al revés.", "note": "«Lo cual» комментирует всю предыдущую мысль целиком, а не одно слово. Это очень характерно для речи уровня C1.", "questions": ["¿Cuánto tiempo pasás / pasas al día en las redes? ¿Te parece mucho?", "¿Las redes nos unen o nos aíslan?", "¿Deberían prohibirse las redes a menores de 16 años?", "¿Alguna vez dejaste las redes por un tiempo? ¿Cómo fue?", "¿Qué harías para combatir la desinformación?"]}], "IDIOMS_COMMON": [["meter la pata", "сморозить глупость, облажаться", "Metí la pata al preguntarle por su ex."], ["ponerse las pilas", "собраться, взяться за дело", "Si querés aprobar, ponete las pilas."], ["tirar la toalla", "сдаться", "Estuve a punto de tirar la toalla."], ["costar un ojo de la cara", "стоить бешеных денег", "El alquiler cuesta un ojo de la cara."], ["ser pan comido", "проще простого", "El examen fue pan comido."], ["echar una mano", "помочь", "¿Me echás una mano con la mudanza?"], ["estar en las nubes", "витать в облаках", "Perdón, estaba en las nubes."], ["tomar el pelo", "разыгрывать, морочить голову", "¿Me estás tomando el pelo?"], ["no tener pelos en la lengua", "говорить что думаешь", "Mi abuela no tiene pelos en la lengua."], ["ir al grano", "перейти к сути", "No tengo mucho tiempo, vamos al grano."], ["dar en el clavo", "попасть в точку", "Con ese comentario diste en el clavo."], ["estar entre la espada y la pared", "быть между молотом и наковальней", "Me pusieron entre la espada y la pared."], ["hablar por los codos", "болтать без умолку", "Mi compañero habla por los codos."], ["consultarlo con la almohada", "утро вечера мудренее", "Lo voy a consultar con la almohada."], ["matar dos pájaros de un tiro", "убить двух зайцев", "Así matamos dos pájaros de un tiro."], ["sacar de quicio", "выводить из себя", "Su actitud me saca de quicio."], ["quedarse en blanco", "растеряться, всё забыть", "En la entrevista me quedé en blanco."], ["no tener ni idea", "понятия не иметь", "No tengo ni idea de cómo funciona."]], "IDIOMS_ES": [["estar hasta las narices (de)", "быть сытым по горло", "Estoy hasta las narices de tanto ruido."], ["flipar", "офигевать, сильно удивляться", "¡Flipé con el concierto!"], ["me mola / guay", "мне нравится / классно", "Tu chaqueta mola, es muy guay."], ["dar la lata", "надоедать", "El niño no para de dar la lata."], ["quedarse de piedra", "остолбенеть", "Cuando me lo contó, me quedé de piedra."], ["ponerse morado", "объесться", "En Navidad nos pusimos morados."], ["hacer el agosto", "нажиться, сорвать куш", "Con el calor, las heladerías hacen el agosto."], ["liarla (parda)", "натворить дел", "¡La has liado parda!"], ["estar como una cabra", "быть чокнутым", "Ese tío está como una cabra."], ["no dar pie con bola", "всё делать невпопад", "Hoy no doy pie con bola."], ["meterse en camisa de once varas", "ввязаться не в своё дело", "No te metas en camisa de once varas."], ["a otro perro con ese hueso", "расскажи это кому-нибудь другому", "¿Que estabas enfermo? A otro perro con ese hueso."], ["buscarle tres pies al gato", "искать сложности там, где их нет", "No le busques tres pies al gato."], ["el curro / currar", "работа / работать (разг.)", "Mañana tengo mucho curro."], ["vale", "окей, ладно", "—¿Quedamos a las cinco? —Vale."]], "IDIOMS_AR": [["estar al horno", "быть в беде, «попасть»", "Si no entrego el informe hoy, estoy al horno."], ["ser un garrón", "облом, неприятность", "Trabajar el sábado es un garrón."], ["hacer la gamba", "поддержать, составить компанию", "¿Me hacés la gamba al médico?"], ["mandarse una macana", "накосячить", "Me mandé una macana con el jefe."], ["estar hecho bolsa", "быть вымотанным, разбитым", "Después del viaje estoy hecho bolsa."], ["(no) dar bola", "(не) обращать внимания", "Le hablé, pero no me dio bola."], ["de una", "сразу, конечно, без вопросов", "—¿Vamos a tomar algo? —¡De una!"], ["al toque", "мигом, сразу", "Te contesto al toque."], ["posta", "правда, серьёзно", "¿Posta que te vas a mudar?"], ["re + прил.", "очень", "Está re lindo el día."], ["tener fiaca", "лениться", "Hoy tengo una fiaca tremenda."], ["qué embole", "какая скука", "¡Qué embole esta reunión!"], ["ser un chanta", "трепло, жулик", "No le creas, es un chanta."], ["quedar pagando", "опозориться, остаться в дураках", "Me dejó plantado y quedé pagando."], ["tenerla clara", "разбираться, шарить", "Ella la tiene clara con las computadoras."], ["buscarle la quinta pata al gato", "искать сложности (= ES «tres pies al gato»)", "No le busques la quinta pata al gato."], ["tener buena onda", "быть приятным, позитивным", "Tu novia tiene muy buena onda."], ["ir a los bifes", "перейти к сути", "Basta de vueltas, vamos a los bifes."]], "IDIOMS_AR_STRONG": [["boludo/a", "дурак; между друзьями — «чувак»", "¡Che, boludo, qué bueno verte!"], ["estar al pedo", "бездельничать / быть бесполезным", "Estoy al pedo, ¿querés que te ayude?"], ["ni en pedo", "ни за что", "¿Ir a esa fiesta? Ni en pedo."], ["quilombo", "бардак, неразбериха", "La oficina es un quilombo."]], "GRAMMAR": [["Оценка + subjuntivo", "После оценочных выражений нужен subjuntivo: es lógico / normal / una pena / increíble que...", ["**Es normal que** te **cueste** al principio.", "**Me sorprende que** nadie lo **haya dicho** antes."]], ["Отрицание мнения", "«Creo que» + indicativo, но «no creo que» + subjuntivo. Конструкция «no es que... sino que» сразу поднимает речь на уровень выше.", ["**No creo que** **sea** tan grave.", "**No es que** no me **guste**, **sino que** no tengo tiempo."]], ["Гипотезы", "Реальное: si + presente. Нереальное в настоящем: si + imperfecto de subj. → condicional. Нереальное в прошлом: si + pluscuamperfecto de subj. → condicional compuesto. Книжный вариант: de + infinitivo compuesto.", ["**Si tuviera** más tiempo, **viajaría** más.", "**Si me hubieran avisado**, **habría ido**.", "**De haberlo sabido**, no lo habría comprado."]], ["Уступка", "Aunque + indicativo — это факт; aunque + subjuntivo — неважно, так это или нет. Por mucho que / por más que (в AR очень частотно) + subjuntivo.", ["**Aunque llueve**, salgo. (дождь идёт)", "**Aunque llueva**, salgo. (даже если пойдёт)", "**Por más que** lo **intente**, no me sale."]], ["Следствие: de ahí que", "«Отсюда и...» — после de ahí que всегда subjuntivo.", ["Nunca estudia; **de ahí que** **suspenda** / **desapruebe** (AR)."]], ["Комментарий ко всей фразе", "Lo cual / lo que относятся ко всему сказанному. Cuyo согласуется с тем, чем владеют.", ["Llegó tarde, **lo cual** me molestó.", "Es una escritora **cuyas novelas** leí todas."]], ["Перифразы — «моторчик» беглой речи", "llevar + gerundio (сколько времени), seguir + gerundio (всё ещё), dejar de + inf. (перестать), volver a + inf. (снова), acabar / terminar + gerundio (в итоге), ponerse a + inf. (начать).", ["**Llevo** tres años **estudiando** español.", "**Terminé aceptando** el trabajo.", "**Dejé de** fumar y **volví a** correr."]], ["Ser / estar меняют смысл", "ser listo — умный / estar listo — готов; ser aburrido — скучный / estar aburrido — скучать; ser rico — богатый / estar rico — вкусный; ser verde — зелёный / estar verde — незрелый, неопытный.", ["La comida **está** riquísima.", "Todavía **estoy** muy **verde** en esto."]], ["Voseo (Аргентина)", "vos tenés, querés, sos, podés; повелительное: vení, decime, mirá, fijate; в subjuntivo обычно стандартные формы: que vos tengas.", ["**¿Vos sabés** dónde queda?", "**Decime** la verdad.", "**Fijate** si **tenés** las llaves."]]]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const plain = s => s.replace(/\*\*/g, '');
+const store = {get(k, d){try{const v = localStorage.getItem('esb2c1.'+k); return v ? JSON.parse(v) : d}catch(e){return d}}, set(k, v){try{localStorage.setItem('esb2c1.'+k, JSON.stringify(v))}catch(e){}}};
+const shuffle = a => {a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]} return a};
+const tagHtml = t => t.split(/,\s*/).filter(Boolean).map(x => `<span class="tag ${/^(B2|C1)$/.test(x)?'lv':/AR/.test(x)?'AR':/^ES/.test(x)?'ES':''}">${esc(x)}</span>`).join('');
+
+// ---------- matching ----------
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zñ ]/g,' ');
+const STOP = new Set('de la el a que se lo un una en con por para y los las me te le mi tu su al del algo alguien inf sust subj ind o es'.split(' '));
+function variants(expr){
+  return expr.replace(/\/a\b/g,'').replace(/\(.*?\)/g,' ').replace(/\+\s*\S+/g,' ').replace(/\.\.\.|…/g,' ').split('/').map(p => norm(p).split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0,4) : w.length === 4 ? w.slice(0,3) : w)).filter(v => v.length);
+}
+function found(expr, words){
+  return variants(expr).some(v => {
+    for(let i=0;i<words.length;i++){
+      if(!words[i].startsWith(v[0])) continue;
+      let k = 1, j = i + 1;
+      while(k < v.length && j < words.length && j - i < 9){ if(words[j].startsWith(v[k])) k++; j++; }
+      if(k === v.length) return true;
+    }
+    return false;
+  });
+}
+
+// ---------- tabs ----------
+const views = ['mono','texts','cards','ref'];
+function show(v){
+  if(!views.includes(v)) v = 'mono';
+  views.forEach(x => $('v-'+x).hidden = x !== v);
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  if(location.hash.slice(1) !== v) history.replaceState(null,'','#'+v);
+  if(v === 'cards') drawCard();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) show(b.dataset.v) });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+// ---------- variant ----------
+$('variant').value = store.get('variant','AR');
+$('variant').onchange = () => { store.set('variant', $('variant').value); renderTargets(); };
+const lang = () => $('variant').value === 'AR' ? 'es-AR' : 'es-ES';
+
+// ---------- monologue ----------
+const CONNECT = D.CLICHES.flatMap(([fn, items]) => items.map(([es]) => es.split('...')[0].split(',')[0].trim())).filter(x => x.length > 3);
+const FREE = {title:'Свободная тема', ru:'', expressions:[], questions:[
+ '¿Qué cambiarías de tu ciudad si fueras alcalde/sa?','¿Cuál fue la mejor decisión que tomaste en los últimos años?','¿Qué opinás / opinas de aprender idiomas con inteligencia artificial?',
+ 'Contá / Cuenta una anécdota divertida de un viaje.','¿Es mejor vivir en una ciudad grande o en un pueblo?','¿Qué consejo le darías a tu yo de hace diez años?']};
+const TOPICS = D.TOPICS.concat([FREE]);
+$('topic').innerHTML = TOPICS.map((t,i) => `<option value="${i}">${esc(t.title)}${t.ru?' — '+esc(t.ru):''}</option>`).join('');
+$('topic').value = store.get('topic', 0);
+let targets = [], qi = 0;
+function renderTargets(){
+  const t = TOPICS[+$('topic').value];
+  const vt = $('variant').value;
+  const ex = shuffle(t.expressions.map(e => { const ps = e[0].split(' / '); const p = ps.find(x => x.includes('('+vt+')')) || ps.find(x => !/\((AR|ES)\)/.test(x)) || ps[0]; return p.replace(/\s*\(.*?\)/g,'').trim() })).slice(0,4);
+  const pool = $('variant').value === 'AR' ? CONNECT : CONNECT.filter(c => !/\(AR\)/.test(c));
+  targets = ex.concat(shuffle(pool).slice(0, t.expressions.length ? 3 : 6));
+  $('targets').innerHTML = targets.map((x,i) => `<span class="chip" id="tg${i}">${esc(x)}</span>`).join('');
+  markTargets();
+}
+function newQuestion(){
+  const t = TOPICS[+$('topic').value];
+  qi = (qi + 1 + Math.floor(Math.random() * (t.questions.length - 1))) % t.questions.length;
+  $('question').textContent = t.questions[qi];
+}
+$('topic').onchange = () => { store.set('topic', +$('topic').value); newQuestion(); renderTargets(); };
+$('nextq').onclick = () => { newQuestion(); renderTargets(); };
+function words(){ return norm($('speech').value).split(/\s+/).filter(Boolean) }
+function markTargets(final){
+  const w = words();
+  targets.forEach((x,i) => { const el = $('tg'+i); if(!el) return; const ok = found(x, w); el.classList.toggle('on', ok); el.classList.toggle('miss', !!final && !ok); });
+}
+$('speech').addEventListener('input', () => markTargets());
+
+// timer
+let tStart = 0, tEl = 0, tInt = null;
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+function resetClock(){ $('clock').textContent = fmt(+$('dur').value); $('tbar').style.width = '0' }
+$('dur').onchange = resetClock;
+function stopTimer(){ if(tInt){ clearInterval(tInt); tInt = null; tEl = (Date.now() - tStart) / 1000; $('go').textContent = 'Начать монолог'; stopMic(); stopRec(); } }
+$('go').onclick = () => {
+  if(tInt){ stopTimer(); return }
+  const dur = +$('dur').value; tStart = Date.now(); tEl = 0;
+  $('go').textContent = 'Закончить';
+  if(micAuto && !micOn) startMic();
+  tInt = setInterval(() => {
+    const s = (Date.now() - tStart) / 1000;
+    $('clock').textContent = fmt(Math.max(0, dur - s));
+    $('tbar').style.width = Math.min(100, s / dur * 100) + '%';
+    if(s >= dur){ stopTimer(); $('clock').textContent = '0:00'; }
+  }, 250);
+};
+
+// speech recognition: Claude dictation in the artifact, Web Speech API in a browser
+let micOn = false, micAuto = false, dict = null, sr = null, base = '';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function setMic(on){ micOn = on; $('mic').textContent = on ? 'Остановить распознавание' : 'Распознавать речь'; $('mic').classList.toggle('main', on); $('mic').classList.toggle('ghost', !on); }
+function append(t){ const v = $('speech').value; $('speech').value = (v && !/\s$/.test(v) ? v + ' ' : v) + t.trim(); markTargets(); }
+function startMic(){
+  if(dict){
+    base = $('speech').value;
+    dict.start().catch(e => { setMic(false); if(e && e.code === 'not_granted'){ $('mic').hidden = true; micAuto = false } });
+    setMic(true); return;
+  }
+  if(!SR) return;
+  sr = new SR(); sr.lang = lang(); sr.continuous = true; sr.interimResults = true;
+  base = $('speech').value;
+  sr.onresult = e => { let fin = '', tmp = ''; for(let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; if(r.isFinal) fin += r[0].transcript + ' '; else tmp += r[0].transcript } if(fin){ base = (base ? base.replace(/\s*$/,' ') : '') + fin.trim(); } $('speech').value = base + (tmp ? ' ' + tmp : ''); markTargets(); };
+  sr.onend = () => { if(micOn) try{ sr.start() }catch(e){ setMic(false) } };
+  sr.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ setMic(false); $('mic').hidden = true; micAuto = false; $('michint').textContent = 'Распознавание речи недоступно. Надиктуйте текст микрофоном на клавиатуре телефона.' } };
+  try{ sr.start(); setMic(true) }catch(e){}
+}
+function stopMic(){ if(!micOn) return; setMic(false); if(dict) dict.stop().catch(()=>{}); if(sr) try{ sr.stop() }catch(e){} }
+$('mic').onclick = () => { if(micOn){ micAuto = false; stopMic() } else { micAuto = true; startMic() } };
+if(SR){ $('mic').hidden = false; micAuto = true }
+if(window.claude && window.claude.use){
+  window.claude.use('dictation').then(d => {
+    if(!d) return; dict = d; $('mic').hidden = false; micAuto = true;
+    d.onPartial(({text}) => { $('speech').value = (base ? base + ' ' : '') + text; markTargets() });
+    d.onFinal(({text}) => { base = (base ? base + ' ' : '') + text.trim(); $('speech').value = base; markTargets() });
+    d.onState(({state}) => { if(state === 'idle') setMic(false) });
+  }).catch(()=>{});
+}
+
+// voice recording
+let mr = null, chunks = [];
+function stopRec(){ if(mr && mr.state === 'recording') mr.stop() }
+if(navigator.mediaDevices && window.MediaRecorder) $('rec').hidden = false;
+$('rec').onclick = async () => {
+  if(mr && mr.state === 'recording'){ stopRec(); return }
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio:true});
+    mr = new MediaRecorder(st); chunks = [];
+    mr.ondataavailable = e => chunks.push(e.data);
+    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); $('play').src = URL.createObjectURL(new Blob(chunks, {type: mr.mimeType})); $('play').hidden = false; $('rec').textContent = 'Записать голос'; };
+    mr.start(); $('rec').textContent = 'Остановить запись';
+  }catch(e){ $('rec').hidden = true; $('michint').textContent = 'Запись голоса здесь недоступна. Можно записать себя диктофоном телефона.' }
+};
+
+// check
+const BASIC = [['pero','pero'],['creo','creo que / pienso que'],['pienso','creo que / pienso que'],['parece','me parece'],['gusta','me gusta / me encanta'],['muy','muy'],['bueno','bueno / malo'],['importante','importante'],['problema','problema'],['cosa','cosa'],['cosas','cosa'],['porque','porque'],['entonces','por eso / entonces'],['tambien','también / además'],['decir','decir'],['hacer','hacer']];
+const SYN = Object.fromEntries(D.SYNONYMS.map(([b,,items]) => [b, items.map(i => i[0])]));
+function check(){
+  stopTimer();
+  const w = words(); if(!w.length){ $('speech').focus(); return }
+  markTargets(true);
+  const used = targets.filter(x => found(x, w));
+  const uniq = new Set(w.filter(x => x.length > 3)).size, long = w.filter(x => x.length > 3).length;
+  const varPct = long ? Math.round(uniq / long * 100) : 0;
+  const wpm = tEl > 15 ? Math.round(w.length / tEl * 60) : null;
+  $('sWords').textContent = w.length; $('sWpm').textContent = wpm ?? '—'; $('sVar').textContent = varPct + '%';
+  const rep = [];
+  rep.push(`Выражения задания: <b>${used.length} из ${targets.length}</b>${used.length < targets.length ? '. Не прозвучали: ' + targets.filter(x => !used.includes(x)).map(esc).join(', ') : '. Отлично!'}`);
+  const counts = {}; w.forEach(x => { const b = BASIC.find(([k]) => k === x); if(b) counts[b[1]] = (counts[b[1]] || 0) + 1 });
+  Object.entries(counts).filter(([,n]) => n >= 2).sort((a,b) => b[1]-a[1]).forEach(([b,n]) => rep.push(`«${esc(b.split(' / ')[0])}» — ${n} раза. Замените: <span class="syns">${(SYN[b]||[]).slice(0,4).map(esc).join(' · ')}</span>`));
+  const conn = CONNECT.filter(c => found(c, w));
+  rep.push(conn.length >= 3 ? `Связок и клише: <b>${conn.length}</b>. Хорошая структура.` : `Связок и клише: <b>${conn.length}</b>. Добавьте ещё: por un lado / por otro, sin embargo, en definitiva.`);
+  if(/\bsi (tuviera|fuera|fuese|pudiera|supiera|hubiera|estuviera|viviera|tuviese|pudiese)/.test(norm($('speech').value))) rep.push('Есть гипотеза с si + subjuntivo. Это уровень C1.');
+  else rep.push('Не было гипотезы. Попробуйте: «Si tuviera que..., diría que...».');
+  if(wpm) rep.push(wpm < 80 ? 'Темп пока медленный. Цель B2–C1 — 100–130 слов в минуту. Помогут «a ver», «¿cómo te diría?» вместо пауз.' : wpm > 150 ? 'Темп очень быстрый. Проверьте, не теряется ли чёткость.' : 'Темп хороший, как у уверенного B2–C1.');
+  if(varPct && varPct < 55 && long > 40) rep.push('Много повторов слов. Загляните в «Справочник → Синонимы».');
+  $('repList').innerHTML = rep.map(r => `<li>${r}</li>`).join(''); $('report').hidden = false;
+  const h = store.get('hist', []);
+  h.push({d: new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'}), t: TOPICS[+$('topic').value].title, w: w.length, wpm, u: used.length, n: targets.length});
+  store.set('hist', h.slice(-30)); drawHist();
+}
+$('check').onclick = check;
+$('clear').onclick = () => { $('speech').value = ''; base = ''; $('report').hidden = true; resetClock(); renderTargets(); };
+function drawHist(){
+  const h = store.get('hist', []); if(!h.length) return;
+  const max = Math.max(...h.map(x => x.w), 100);
+  $('hist').innerHTML = h.slice(-8).reverse().map(x => `<div><span>${esc(x.d)}</span><span title="${esc(x.t)}"><i style="width:${Math.round(x.w/max*100)}%"></i></span><span>${x.w} сл.</span></div>`).join('') + `<p class="hint">Всего монологов: ${h.length}. Длина полосы — количество слов.</p>`;
+}
+const CHECK = ['Есть вступление, 2–3 мысли и вывод','Хотя бы один пример из жизни (sin ir más lejos...)','Не замолкал(а) дольше 3 секунд','Прослушал(а) себя и записал(а) 3 фразы, которые не получилось сказать'];
+$('checklist').innerHTML = CHECK.map((c,i) => `<label class="ck"><input type="checkbox" id="ck${i}">${esc(c)}</label>`).join('');
+
+// ---------- texts & speech synthesis ----------
+$('ttopic').innerHTML = D.TOPICS.map((t,i) => `<option value="${i}">${esc(t.title)}</option>`).join('');
+function drawText(){
+  const t = D.TOPICS[+$('ttopic').value];
+  $('ttext').innerHTML = t.text.split('\n\n').map((p,i) => `<p data-i="${i}">` + p.split(/(\*\*.+?\*\*)/).map(s => s.startsWith('**') ? `<b>${esc(s.slice(2,-2))}</b>` : `<span class="n">${esc(s)}</span>`).join('') + '</p>').join('');
+  $('tnote').textContent = t.note;
+  $('texp').innerHTML = t.expressions.map(([es,ru]) => `<div><span class="w">${esc(es)}</span><br>${esc(ru)}</div>`).join('');
+}
+$('ttopic').onchange = () => { speechSynthesis && speechSynthesis.cancel(); drawText() };
+$('retell').onclick = () => { const on = $('ttext').classList.toggle('retell'); $('retell').setAttribute('aria-pressed', on); $('retell').classList.toggle('main', on); $('retell').classList.toggle('ghost', !on); };
+function voice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+  return vs.find(v => v.lang.replace('_','-') === lang()) || vs.find(v => /es-(US|MX|419)/.test(v.lang.replace('_','-'))) || vs[0];
+}
+function speak(text, rate, onend){
+  if(!window.speechSynthesis) return false;
+  const u = new SpeechSynthesisUtterance(text); u.lang = lang(); const v = voice(); if(v) u.voice = v; u.rate = rate || 1;
+  if(onend) u.onend = onend; speechSynthesis.speak(u); return true;
+}
+function readText(rate){
+  speechSynthesis.cancel();
+  const ps = [...$('ttext').querySelectorAll('p')];
+  const next = i => { ps.forEach(p => p.classList.remove('speaking')); if(i >= ps.length) return; ps[i].classList.add('speaking'); speak(ps[i].textContent, rate, () => next(i+1)); };
+  next(0);
+}
+if(!window.speechSynthesis){ $('say').hidden = $('slow').hidden = $('csay').hidden = true }
+$('say').onclick = () => readText(1);
+$('slow').onclick = () => readText(.75);
+$('ttext').addEventListener('click', e => { const p = e.target.closest('p'); if(p && window.speechSynthesis){ speechSynthesis.cancel(); document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking')); p.classList.add('speaking'); speak(p.textContent, .9, () => p.classList.remove('speaking')) } });
+
+// ---------- cards (Leitner) ----------
+const DECKS = [
+ ['top', 'Выражения тем', D.TOPICS.flatMap(t => t.expressions.map(([es,ru]) => ({es, ru, ex:''})))],
+ ['syn', 'Синонимы к базовым словам', D.SYNONYMS.flatMap(([b,ru,items]) => items.map(([v,lv,note,ex,tr]) => ({es: v, ru: `${tr}\n(вместо «${b}»)`, ex})))],
+ ['cli', 'Клише для монолога', D.CLICHES.flatMap(([fn,items]) => items.map(([es,ru]) => ({es, ru: `${ru}\n(${fn.toLowerCase()})`, ex:''})))],
+ ['com', 'Фразеологизмы: общие', D.IDIOMS_COMMON.map(([es,ru,ex]) => ({es, ru, ex}))],
+ ['ar', 'Фразеологизмы: Аргентина', D.IDIOMS_AR.concat(D.IDIOMS_AR_STRONG).map(([es,ru,ex]) => ({es, ru, ex}))],
+ ['es', 'Фразеологизмы: Испания', D.IDIOMS_ES.map(([es,ru,ex]) => ({es, ru, ex}))],
+];
+$('deck').innerHTML = DECKS.map(([id,n,c]) => `<option value="${id}">${esc(n)} (${c.length})</option>`).join('');
+$('deck').value = store.get('deck', 'syn'); $('dir').value = store.get('dir', 'ru');
+let box = store.get('box', {}), cur = null, step = store.get('step', 0);
+const key = c => $('deck').value + '|' + c.es;
+function pick(){
+  const cards = DECKS.find(d => d[0] === $('deck').value)[2];
+  // меньше коробка — чаще; выученные (3+) появляются изредка
+  const pool = cards.filter(c => (box[key(c)]||0) < 3);
+  const src = pool.length && Math.random() > .1 ? pool : cards;
+  const minBox = Math.min(...src.map(c => box[key(c)]||0));
+  const cands = src.filter(c => (box[key(c)]||0) === minBox && c !== cur);
+  return (cands.length ? cands : src)[Math.floor(Math.random() * (cands.length || src.length))];
+}
+function drawCard(){
+  const cards = DECKS.find(d => d[0] === $('deck').value)[2];
+  if(!cur || !cards.includes(cur)) cur = pick();
+  const ru = $('dir').value === 'ru';
+  $('cf').textContent = ru ? cur.ru.split('\n')[0] : cur.es;
+  const hint = cur.ru.split('\n')[1];
+  $('cb').textContent = ru ? cur.es : cur.ru.split('\n')[0];
+  if(ru && hint) $('cf').insertAdjacentHTML('beforeend', `<div class="note">${esc(hint)}</div>`);
+  $('ce').innerHTML = md(cur.ex);
+  $('cb').hidden = $('ce').hidden = true; $('grade').hidden = true; $('show').hidden = false;
+  const learned = cards.filter(c => (box[key(c)]||0) >= 3).length;
+  $('cnum').textContent = `Карточек в колоде: ${cards.length}`; $('clearned').textContent = `Выучено: ${learned}`;
+}
+function reveal(){ $('cb').hidden = false; $('ce').hidden = !cur.ex; $('grade').hidden = false; $('show').hidden = true; $('yes').focus() }
+function grade(ok){ const k = key(cur); box[k] = ok ? (box[k]||0) + 1 : 0; store.set('box', box); cur = pick(); drawCard() }
+$('show').onclick = reveal; $('card').onclick = () => { if($('cb').hidden) reveal() };
+$('yes').onclick = () => grade(true); $('no').onclick = () => grade(false);
+$('csay').onclick = () => { speechSynthesis.cancel(); speak(cur.es.replace(/\(.*?\)|\+.*?(?=\/|$)|\.\.\./g,' '), .9) };
+$('deck').onchange = () => { store.set('deck', $('deck').value); cur = null; drawCard() };
+$('dir').onchange = () => { store.set('dir', $('dir').value); drawCard() };
+addEventListener('keydown', e => { if($('v-cards').hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.key === ' ' && $('cb').hidden){ e.preventDefault(); reveal() } else if(!$('cb').hidden && e.key === 'ArrowRight') grade(true); else if(!$('cb').hidden && e.key === 'ArrowLeft') grade(false) });
+
+// ---------- reference ----------
+function drawRef(){
+  const s = $('rsec').value, q = norm($('rq').value).trim();
+  const hit = txt => !q || norm(txt).includes(q);
+  let h = '';
+  if(s === 'syn') h = D.SYNONYMS.map(([b,ru,items]) => { const it = items.filter(i => hit(b + ' ' + ru + ' ' + i.join(' '))); return it.length ? `<h3>${esc(b)} <span class="note">— ${esc(ru)}</span></h3>` + it.map(([v,lv,note,ex,tr]) => `<div><span class="w">${esc(v)}</span> ${tagHtml(lv + ',' + note)}<br><i>${md(ex)}</i><br><span class="note">${esc(tr)}</span></div>`).join('') : '' }).join('');
+  if(s === 'cli') h = D.CLICHES.map(([fn,items]) => { const it = items.filter(i => hit(fn + ' ' + i.join(' '))); return it.length ? `<h3>${esc(fn)}</h3>` + it.map(([es,ru]) => `<div><span class="w">${esc(es)}</span><br>${esc(ru)}</div>`).join('') : '' }).join('');
+  if(s === 'idi') h = [['Общие', D.IDIOMS_COMMON], ['Аргентина', D.IDIOMS_AR], ['Испания', D.IDIOMS_ES], ['Грубовато: понимать, употреблять осторожно', D.IDIOMS_AR_STRONG]].map(([n, rows]) => { const it = rows.filter(r => hit(r.join(' '))); return it.length ? `<h3>${esc(n)}</h3>` + it.map(([es,ru,ex]) => `<div><span class="w">${esc(es)}</span> — ${esc(ru)}<br><i class="note">${esc(ex)}</i></div>`).join('') : '' }).join('');
+  if(s === 'gra') h = D.GRAMMAR.filter(g => hit(g[0] + ' ' + g[1] + ' ' + g[2].join(' '))).map(([t,d,ex]) => `<div class="gr"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${ex.map(e => `<li>${md(e)}</li>`).join('')}</ul></div>`).join('');
+  $('rlist').innerHTML = h || '<p class="hint">Ничего не найдено.</p>';
+}
+$('rsec').onchange = drawRef; $('rq').oninput = drawRef;
+
+// ---------- start ----------
+newQuestion(); renderTargets(); resetClock(); drawHist(); drawText(); drawRef();
+show(location.hash.slice(1) || 'mono');
+}
+</script>
+</body>
+</html>
