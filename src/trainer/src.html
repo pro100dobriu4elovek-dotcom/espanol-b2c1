@@ -77,6 +77,15 @@ mark{background:var(--hi);color:inherit;border-radius:4px;padding:0 2px}
 input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;margin-bottom:8px}
 .hist{display:grid;gap:6px;margin-top:8px}.hist div{display:grid;grid-template-columns:88px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px}
 .hist i{display:block;height:12px;border-radius:6px;background:var(--acc)}
+#recstat{font-size:14px;margin-top:8px}#recstat .hint{margin:0 0 2px}
+.recs{display:grid;gap:8px;margin-top:8px}
+.recs .r{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px}
+.recs .top{display:flex;gap:8px;align-items:center}.recs .top b{flex:1;min-width:0}
+.recs .top button{min-height:38px;padding:4px 12px}
+.recs .top button.x{background:none;font-size:20px;padding:4px 8px;color:var(--soft)}
+.recs .r.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.recs .meta{color:var(--soft)}
+.stops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stops button{min-height:34px;padding:2px 10px;font-size:13px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
 .gr{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:0 0 18px}.gr p{margin:4px 0}.gr li b{color:var(--act)}
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pal{display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:16px;background:var(--card);text-align:left;min-height:0}
@@ -125,6 +134,12 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
     <div class="bar"><i id="tbar"></i></div>
     <div class="row"><button class="main" id="go">Начать монолог</button><button class="ghost" id="mic" hidden>Распознавать речь</button><button class="ghost" id="rec" hidden>Записать голос</button></div>
     <audio id="play" controls hidden style="width:100%;margin-top:10px"></audio>
+    <div id="recstat" hidden></div>
+   </div>
+   <div id="recs" hidden>
+    <h3>Ваши записи по этой теме</h3>
+    <p class="hint">Хранятся только на этом устройстве. Послушайте подряд самую первую и последнюю: так прогресс слышнее всего. Время у зависания — кнопка, она перематывает запись к этому месту.</p>
+    <div class="recs" id="recList"></div>
    </div>
   </div>
   <div>
@@ -281,7 +296,8 @@ function newQuestion(){
   qi = (qi + 1 + Math.floor(Math.random() * (t.questions.length - 1))) % t.questions.length;
   $('question').textContent = t.questions[qi];
 }
-$('topic').onchange = () => { cset('topic', +$('topic').value); newQuestion(); renderTargets(); };
+$('topic').onchange = () => { cset('topic', +$('topic').value); newQuestion(); renderTargets(); recTopicChanged() };
+function recTopicChanged(){ if(typeof drawRecs !== 'function') return; if(playing != null){ $('play').pause(); $('play').hidden = true; playing = null } $('recstat').hidden = true; drawRecs() }
 $('nextq').onclick = () => { newQuestion(); renderTargets(); };
 function words(){ return norm($('speech').value).split(/\s+/).filter(Boolean) }
 function markTargets(final){
@@ -383,19 +399,102 @@ if(window.claude && window.claude.use){
   }).catch(()=>{});
 }
 
-// voice recording
-let mr = null, chunks = [];
+// voice recording: запись хранится в IndexedDB по теме, после записи считаем зависания
+let mr = null, chunks = [], recT0 = 0, playing = null;
 function stopRec(){ if(mr && mr.state === 'recording') mr.stop() }
 if(navigator.mediaDevices && window.MediaRecorder) $('rec').hidden = false;
+const recKey = () => C.id + '|' + (TOPICS[+$('topic').value] || FREE).title;
+const DB = { db: null,
+  open(){ return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open('esb2c1-rec', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec', {keyPath: 'id', autoIncrement: true}).createIndex('k', 'k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })) },
+  async tx(mode, f){ const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('rec', mode), st = t.objectStore('rec'); let res; Promise.resolve(f(st)).then(r => { res = r }); t.oncomplete = () => ok(res); t.onerror = () => no(t.error) }) },
+  req: r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }),
+  add(x){ return this.tx('readwrite', st => this.req(st.add(x))) },
+  del(id){ return this.tx('readwrite', st => this.req(st.delete(id))) },
+  list(k){ return this.tx('readonly', st => this.req(st.index('k').getAll(k))) },
+};
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const sec = s => s.toFixed(1).replace('.', ',') + ' с';
+// зависания: участки тишины от 2 секунд между началом и концом речи
+async function analyzePauses(blob){
+  const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+  const ac = new AC();
+  try{
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const x = buf.getChannelData(0), fr = Math.round(buf.sampleRate * 0.05), db = [];
+    for(let i = 0; i + fr <= x.length; i += fr){ let e = 0; for(let j = i; j < i + fr; j++) e += x[j] * x[j]; db.push(10 * Math.log10(e / fr + 1e-12)) }
+    if(db.length < 20) return {dur: buf.duration, n: 0, max: 0, speech: 0, at: [], quiet: true};
+    const srt = db.slice().sort((a, b) => a - b), p10 = srt[Math.floor(srt.length * .1)], p95 = srt[Math.floor(srt.length * .95)];
+    if(p95 - p10 < 12) return {dur: buf.duration, n: 0, max: 0, speech: 0, at: [], quiet: true};
+    const thr = Math.max(p10 + (p95 - p10) * .3, p95 - 32);
+    const v = db.map(d => d > thr);
+    // короткие всплески шума (до 0,15 с) речью не считаем
+    for(let i = 0; i < v.length; i++) if(v[i]){ let j = i; while(j < v.length && v[j]) j++; if(j - i < 3) for(let k = i; k < j; k++) v[k] = false; i = j }
+    const first = v.indexOf(true), last = v.lastIndexOf(true);
+    if(first < 0) return {dur: buf.duration, n: 0, max: 0, speech: 0, at: [], quiet: true};
+    const at = []; let max = 0, sp = 0;
+    for(let i = first; i <= last; i++){
+      if(v[i]){ sp++; continue }
+      let j = i; while(j <= last && !v[j]) j++;
+      const len = (j - i) * .05; if(len >= 2){ at.push([i * .05, len]); max = Math.max(max, len) }
+      i = j - 1;
+    }
+    return {dur: buf.duration, n: at.length, max, speech: Math.round(sp / (last - first + 1) * 100), at};
+  }catch(e){ return null }
+  finally{ ac.close && ac.close() }
+}
+function statHtml(r, id){
+  if(!r.p) return `<span class="meta">${mmss(r.dur || 0)} · паузы не удалось посчитать</span>`;
+  if(r.p.quiet) return `<span class="meta">${mmss(r.dur || 0)} · в записи почти не слышно голоса</span>`;
+  const p = r.p;
+  return `<span class="meta">${mmss(p.dur)} · зависаний от 2 с: <b>${p.n}</b>${p.n ? ', самое длинное ' + sec(p.max) : ''} · речь ${p.speech}% времени</span>`
+    + (p.at.length ? `<div class="stops">${p.at.slice(0, 12).map(([t, l]) => `<button data-r="${id}" data-t="${t}" title="Зависание ${sec(l)}">${mmss(t)} · ${sec(l)}</button>`).join('')}</div>` : '');
+}
+let recCache = [];
+async function drawRecs(){
+  try{ recCache = (await DB.list(recKey())).sort((a, b) => b.ts - a.ts) }catch(e){ recCache = [] }
+  $('recs').hidden = !recCache.length;
+  $('recList').innerHTML = recCache.map((r, i) => {
+    const d = new Date(r.ts).toLocaleString('ru-RU', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    const tag = recCache.length > 1 && i === recCache.length - 1 ? ' · первая' : i === 0 && recCache.length > 1 ? ' · последняя' : '';
+    return `<div class="r${playing === r.id ? ' on' : ''}" data-id="${r.id}"><div class="top"><b>${esc(d)}${tag}</b><button class="main" data-play="${r.id}">▶ Слушать</button><button class="x" data-del="${r.id}" aria-label="Удалить запись">×</button></div>${statHtml(r, r.id)}${r.q ? `<div class="meta" style="margin-top:4px">${esc(r.q)}</div>` : ''}</div>`;
+  }).join('');
+}
+function playRec(id, t, auto = true){
+  const r = recCache.find(x => x.id === id); if(!r) return;
+  if(playing !== id){ if($('play').src) URL.revokeObjectURL($('play').src); $('play').src = URL.createObjectURL(r.blob); playing = id; $('play').hidden = false; $('recstat').hidden = true;
+    document.querySelectorAll('#recList .r').forEach(e => e.classList.toggle('on', +e.dataset.id === id)) }
+  const go = () => { $('play').currentTime = Math.max(0, (t || 0) - 1.5); if(auto) $('play').play().catch(() => {}) };
+  if($('play').readyState >= 1) go(); else $('play').addEventListener('loadedmetadata', go, {once: true});
+}
+$('recList').onclick = async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.play) playRec(+b.dataset.play, 0);
+  else if(b.dataset.t) playRec(+b.dataset.r, +b.dataset.t);
+  else if(b.dataset.del && confirm('Удалить эту запись?')){ await DB.del(+b.dataset.del).catch(() => {}); if(playing === +b.dataset.del){ $('play').hidden = true; playing = null } drawRecs() }
+};
+$('recstat').onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.t) playRec(+b.dataset.r, +b.dataset.t) };
 $('rec').onclick = async () => {
   if(mr && mr.state === 'recording'){ stopRec(); return }
   if(NSR && micOn){ micAuto = false; stopMic(); await new Promise(r => setTimeout(r, 600)); $('michint').textContent = 'На телефоне микрофон работает на что-то одно, поэтому распознавание выключено на время записи. Чтобы снова распознавать, нажмите «Распознавать речь».' }
   try{
     const st = await navigator.mediaDevices.getUserMedia({audio:true});
-    mr = new MediaRecorder(st); chunks = [];
+    let o = {}; try{ if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) o = {mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000} }catch(e){}
+    mr = new MediaRecorder(st, o); chunks = []; recT0 = Date.now();
+    const k = recKey(), q = $('question').textContent;
     mr.ondataavailable = e => chunks.push(e.data);
-    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); $('play').src = URL.createObjectURL(new Blob(chunks, {type: mr.mimeType})); $('play').hidden = false; $('rec').textContent = 'Записать голос'; };
-    mr.start(); $('rec').textContent = 'Остановить запись';
+    mr.onstop = async () => {
+      st.getTracks().forEach(t => t.stop()); $('rec').textContent = 'Записать голос';
+      const blob = new Blob(chunks, {type: mr.mimeType || 'audio/webm'});
+      if(blob.size < 2000 || Date.now() - recT0 < 3000){ $('recstat').hidden = false; $('recstat').innerHTML = '<p class="hint">Запись короче трёх секунд, она не сохранена.</p>'; return }
+      $('recstat').hidden = false; $('recstat').innerHTML = '<p class="hint">Считаю паузы…</p>';
+      const p = await analyzePauses(blob);
+      const r = {k, ts: Date.now(), q, dur: p ? p.dur : (Date.now() - recT0) / 1000, p, blob};
+      let id = null; try{ id = await DB.add(r) }catch(e){}
+      r.id = id; await drawRecs();
+      if(id != null){ playRec(id, 0, false); $('recstat').hidden = false; $('recstat').innerHTML = '<p class="hint">Запись сохранена.</p>' + statHtml(r, id) }
+      else { $('play').src = URL.createObjectURL(blob); $('play').hidden = false; $('recstat').innerHTML = '<p class="hint">Не удалось сохранить запись на устройстве, но её можно прослушать сейчас.</p>' + statHtml(r, 0) }
+    };
+    mr.start(); $('rec').textContent = 'Остановить запись'; $('recstat').hidden = true;
   }catch(e){ $('rec').hidden = true; $('michint').textContent = 'Запись голоса здесь недоступна. Можно записать себя диктофоном телефона.' }
 };
 
@@ -549,7 +648,7 @@ function setChapter(id){
   $('rsec').innerHTML = `<optgroup label="${esc(C.title)}"><option value="voc">Лексика главы</option><option value="cidi">${esc(C.idioms_t)}</option><option value="slang">Словечки и фразочки</option><option value="cgra">Грамматика: ${esc(C.grammar.title.toLowerCase())}</option></optgroup><optgroup label="Общее"><option value="syn">Синонимы к базовым словам</option><option value="cli">Клише для монолога</option><option value="idi">Фразеологизмы</option><option value="gra">Грамматика C1</option></optgroup>`;
   $('rsec').value = cget('rsec', 'voc'); if(!$('rsec').value) $('rsec').value = 'voc';
   $('rq').value = '';
-  drawChaps(); newQuestion(); renderTargets(); drawHist(); drawText(); drawRef();
+  drawChaps(); newQuestion(); renderTargets(); drawHist(); drawText(); drawRef(); recTopicChanged();
   if(!$('v-cards').hidden) drawCard();
 }
 
