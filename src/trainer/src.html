@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренажёр Español B2–C1</title>
-<meta name="claude:search" content="Тренажёр разговорного испанского уровня B2–C1: монологи по темам с таймером, распознаванием речи и автоматической проверкой нужных выражений, образцы текстов с озвучкой и режимом пересказа, карточки с фразеологизмами Испании и Аргентины, клише и синонимы к базовым словам. Похоже на разговорный клуб и Anki в одном приложении, в терракотовых и небесно-голубых тонах.">
+<meta name="claude:search" content="Тренажёр разговорного испанского уровня B2–C1 по главам-книгам: праздники, тело и здоровье, психика, общество и деньги, быт. Монологи по темам с таймером, распознаванием речи и проверкой нужных выражений, образцы текстов с озвучкой и режимом пересказа, карточки с прогрессом по главам, фразеологизмы Испании и Аргентины, клише и синонимы. Похоже на разговорный клуб и Anki в одном приложении, в болотных тонах с десятью цветовыми темами.">
 <meta name="theme-color" content="#3e5230">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
@@ -82,6 +82,16 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 .pal .sw{height:64px;position:relative;overflow:hidden}.pal .sw i{position:absolute;border-radius:50%}
 .pal span{padding:10px 12px;font-size:15px}
 .pal[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.chaps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:2px 0}
+.chaps button{flex:none;min-height:40px;padding:6px 14px;border-radius:99px;background:var(--card);font-size:15px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.chaps button small{font-size:11px;font-weight:700;color:var(--soft)}
+.chaps button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}.chaps button[aria-pressed=true] small{color:inherit;opacity:.85}
+.chapinfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.chapinfo b{font-size:18px}.chapinfo span{color:var(--soft);font-size:14px}
+a.pdf{font-weight:700;color:var(--act);text-decoration:none;white-space:nowrap}a.pdf:hover{text-decoration:underline}
+.books{display:grid;gap:8px;margin-top:8px}.books a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);color:inherit;text-decoration:none}.books a b{color:var(--act)}
+.drill .ans{filter:blur(5px);cursor:pointer;transition:filter .2s}.drill .ans.on{filter:none}
+optgroup{font-weight:800}
 label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}label.ck input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 </style>
 </head>
@@ -97,6 +107,8 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
  </nav>
 </header>
 <main>
+<div class="chaps" id="chaps" aria-label="Главы"></div>
+<div class="chapinfo"><div><b id="chapTitle"></b> <span id="chapRu"></span></div><span id="chapProg"></span><a class="pdf" id="chapPdf" target="_blank" rel="noopener">Книга в PDF ↗</a></div>
 <section id="v-mono">
  <div class="grid">
   <div>
@@ -148,7 +160,7 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
 </section>
 
 <section id="v-ref" hidden>
- <div class="row"><select id="rsec" aria-label="Раздел"><option value="syn">Синонимы к базовым словам</option><option value="cli">Клише для монолога</option><option value="idi">Фразеологизмы</option><option value="gra">Грамматика C1</option></select></div>
+ <div class="row"><select id="rsec" aria-label="Раздел"></select></div>
  <input type="search" id="rq" placeholder="Поиск по испанскому или русскому" style="margin-top:10px">
  <div class="list" id="rlist"></div>
 </section>
@@ -156,25 +168,51 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
  <h2>Цветовая тема</h2>
  <p class="sub">Тема запоминается на этом устройстве. Тёмный режим включается вместе с тёмной темой телефона.</p>
  <div class="pals" id="pals"></div>
+ <h2 style="margin-top:28px">Книги</h2>
+ <p class="sub">PDF для чтения: из них взят весь материал тренажёра. Прогресс карточек и монологов хранится отдельно по каждой главе.</p>
+ <div class="books" id="books"></div>
 </section>
 </main>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
 {
 const D = JSON.parse(document.getElementById('data').textContent);
+const CM = D.COMMON, CH = D.CHAPTERS;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const plain = s => s.replace(/\*\*/g, '');
 const store = {get(k, d){try{const v = localStorage.getItem('esb2c1.'+k); return v ? JSON.parse(v) : d}catch(e){return d}}, set(k, v){try{localStorage.setItem('esb2c1.'+k, JSON.stringify(v))}catch(e){}}};
 const shuffle = a => {a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]} return a};
-const tagHtml = t => t.split(/,\s*/).filter(Boolean).map(x => `<span class="tag ${/^(B2|C1)$/.test(x)?'lv':/AR/.test(x)?'AR':/^ES/.test(x)?'ES':''}">${esc(x)}</span>`).join('');
+const tagHtml = t => String(t||'').split(/,\s*/).filter(Boolean).map(x => `<span class="tag ${/^(B2|C1)$/.test(x)?'lv':/AR/.test(x)?'AR':/^ES/.test(x)?'ES':''}">${esc(x)}</span>`).join('');
+
+// ---------- chapters ----------
+let C = CH.find(c => c.id === store.get('chap')) || CH[0];
+const cget = (k, d) => store.get('c.' + C.id + '.' + k, d), cset = (k, v) => store.set('c.' + C.id + '.' + k, v);
+const COMMON_DECKS = [
+ {id:'syn', name:'Синонимы к базовым словам', cards: CM.SYNONYMS.flatMap(([b,ru,items]) => items.map(([v,lv,note,ex,tr]) => ({es: v, ru: `${tr}\n(вместо «${b}»)`, ex})))},
+ {id:'cli', name:'Клише для монолога', cards: CM.CLICHES.flatMap(([fn,items]) => items.map(([es,ru]) => ({es, ru: `${ru}\n(${fn.toLowerCase()})`, ex:''})))},
+ {id:'com', name:'Фразеологизмы: общие', cards: CM.IDIOMS_COMMON.map(([es,ru,ex]) => ({es, ru, ex}))},
+ {id:'ar', name:'Фразеологизмы: Аргентина', cards: CM.IDIOMS_AR.concat(CM.IDIOMS_AR_STRONG).map(([es,ru,ex]) => ({es, ru, ex}))},
+ {id:'es', name:'Фразеологизмы: Испания', cards: CM.IDIOMS_ES.map(([es,ru,ex]) => ({es, ru, ex}))},
+];
+let box = store.get('box', {});
+const learnedIn = deck => deck.cards.filter(c => (box[deck.id + '|' + c.es]||0) >= 3).length;
+function chapPct(ch){ const all = ch.decks.reduce((n,d) => n + d.cards.length, 0); return all ? Math.round(ch.decks.reduce((n,d) => n + learnedIn(d), 0) / all * 100) : 0 }
+function drawChaps(){
+  $('chaps').innerHTML = CH.map(ch => `<button data-c="${ch.id}" aria-pressed="${ch === C}">${esc(ch.short)}<small>${chapPct(ch)}% карточек</small></button>`).join('');
+  $('chapTitle').textContent = C.title; $('chapRu').textContent = '— ' + C.ru;
+  const h = store.get('hist', []).filter(x => x.c === C.id).length;
+  $('chapProg').textContent = `Выучено карточек: ${C.decks.reduce((n,d) => n + learnedIn(d), 0)} из ${C.decks.reduce((n,d) => n + d.cards.length, 0)} · монологов: ${h}`;
+  $('chapPdf').href = C.pdf;
+}
+$('chaps').addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.dataset.c !== C.id) setChapter(b.dataset.c) });
+$('books').innerHTML = CH.map(ch => `<a href="${esc(ch.pdf)}" target="_blank" rel="noopener"><span><b>${esc(ch.title)}</b><br>${esc(ch.ru)}</span><span>PDF ↗</span></a>`).join('');
 
 // ---------- matching ----------
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zñ ]/g,' ');
 const STOP = new Set('de la el a que se lo un una en con por para y los las me te le mi tu su al del algo alguien inf sust subj ind o es'.split(' '));
 function variants(expr){
-  return expr.replace(/\/a\b/g,'').replace(/\(.*?\)/g,' ').replace(/\+\s*\S+/g,' ').replace(/\.\.\.|…/g,' ').split('/').map(p => norm(p).split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0,4) : w.length === 4 ? w.slice(0,3) : w)).filter(v => v.length);
+  return expr.replace(/\/a\b/g,'').replace(/\(.*?\)/g,' ').replace(/\+\s*\S+/g,' ').replace(/\.\.\.|…/g,' ').split(/[\/;]/).map(p => norm(p).split(/\s+/).filter(w => w && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0,4) : w.length === 4 ? w.slice(0,3) : w)).filter(v => v.length);
 }
 function found(expr, words){
   return variants(expr).some(v => {
@@ -207,29 +245,27 @@ $('variant').onchange = () => { store.set('variant', $('variant').value); render
 const lang = () => $('variant').value === 'AR' ? 'es-AR' : 'es-ES';
 
 // ---------- monologue ----------
-const CONNECT = D.CLICHES.flatMap(([fn, items]) => items.map(([es]) => es.split('...')[0].split(',')[0].trim())).filter(x => x.length > 3);
+const CONNECT = CM.CLICHES.flatMap(([fn, items]) => items.map(([es]) => es.split('...')[0].split(',')[0].trim())).filter(x => x.length > 3);
 const FREE = {title:'Свободная тема', ru:'', expressions:[], questions:[
  '¿Qué cambiarías de tu ciudad si fueras alcalde/sa?','¿Cuál fue la mejor decisión que tomaste en los últimos años?','¿Qué opinás / opinas de aprender idiomas con inteligencia artificial?',
  'Contá / Cuenta una anécdota divertida de un viaje.','¿Es mejor vivir en una ciudad grande o en un pueblo?','¿Qué consejo le darías a tu yo de hace diez años?']};
-const TOPICS = D.TOPICS.concat([FREE]);
-$('topic').innerHTML = TOPICS.map((t,i) => `<option value="${i}">${esc(t.title)}${t.ru?' — '+esc(t.ru):''}</option>`).join('');
-$('topic').value = store.get('topic', 0);
+let TOPICS = [];
 let targets = [], qi = 0;
 function renderTargets(){
-  const t = TOPICS[+$('topic').value];
+  const t = TOPICS[+$('topic').value] || TOPICS[0];
   const vt = $('variant').value;
   const ex = shuffle(t.expressions.map(e => { const ps = e[0].split(' / '); const p = ps.find(x => x.includes('('+vt+')')) || ps.find(x => !/\((AR|ES)\)/.test(x)) || ps[0]; return p.replace(/\s*\(.*?\)/g,'').trim() })).slice(0,4);
-  const pool = $('variant').value === 'AR' ? CONNECT : CONNECT.filter(c => !/\(AR\)/.test(c));
+  const pool = vt === 'AR' ? CONNECT : CONNECT.filter(c => !/\(AR\)/.test(c));
   targets = ex.concat(shuffle(pool).slice(0, t.expressions.length ? 3 : 6));
   $('targets').innerHTML = targets.map((x,i) => `<span class="chip" id="tg${i}">${esc(x)}</span>`).join('');
   markTargets();
 }
 function newQuestion(){
-  const t = TOPICS[+$('topic').value];
+  const t = TOPICS[+$('topic').value] || TOPICS[0];
   qi = (qi + 1 + Math.floor(Math.random() * (t.questions.length - 1))) % t.questions.length;
   $('question').textContent = t.questions[qi];
 }
-$('topic').onchange = () => { store.set('topic', +$('topic').value); newQuestion(); renderTargets(); };
+$('topic').onchange = () => { cset('topic', +$('topic').value); newQuestion(); renderTargets(); };
 $('nextq').onclick = () => { newQuestion(); renderTargets(); };
 function words(){ return norm($('speech').value).split(/\s+/).filter(Boolean) }
 function markTargets(final){
@@ -261,7 +297,6 @@ $('go').onclick = () => {
 let micOn = false, micAuto = false, dict = null, sr = null, base = '';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function setMic(on){ micOn = on; $('mic').textContent = on ? 'Остановить распознавание' : 'Распознавать речь'; $('mic').classList.toggle('main', on); $('mic').classList.toggle('ghost', !on); }
-function append(t){ const v = $('speech').value; $('speech').value = (v && !/\s$/.test(v) ? v + ' ' : v) + t.trim(); markTargets(); }
 function startMic(){
   if(dict){
     base = $('speech').value;
@@ -305,7 +340,7 @@ $('rec').onclick = async () => {
 
 // check
 const BASIC = [['pero','pero'],['creo','creo que / pienso que'],['pienso','creo que / pienso que'],['parece','me parece'],['gusta','me gusta / me encanta'],['muy','muy'],['bueno','bueno / malo'],['importante','importante'],['problema','problema'],['cosa','cosa'],['cosas','cosa'],['porque','porque'],['entonces','por eso / entonces'],['tambien','también / además'],['decir','decir'],['hacer','hacer']];
-const SYN = Object.fromEntries(D.SYNONYMS.map(([b,,items]) => [b, items.map(i => i[0])]));
+const SYN = Object.fromEntries(CM.SYNONYMS.map(([b,,items]) => [b, items.map(i => i[0])]));
 function check(){
   stopTimer();
   const w = words(); if(!w.length){ $('speech').focus(); return }
@@ -327,28 +362,28 @@ function check(){
   if(varPct && varPct < 55 && long > 40) rep.push('Много повторов слов. Загляните в «Справочник → Синонимы».');
   $('repList').innerHTML = rep.map(r => `<li>${r}</li>`).join(''); $('report').hidden = false;
   const h = store.get('hist', []);
-  h.push({d: new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'}), t: TOPICS[+$('topic').value].title, w: w.length, wpm, u: used.length, n: targets.length});
-  store.set('hist', h.slice(-30)); drawHist();
+  h.push({d: new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'}), c: C.id, t: (TOPICS[+$('topic').value] || FREE).title, w: w.length, wpm, u: used.length, n: targets.length});
+  store.set('hist', h.slice(-200)); drawHist(); drawChaps();
 }
 $('check').onclick = check;
 $('clear').onclick = () => { $('speech').value = ''; base = ''; $('report').hidden = true; resetClock(); renderTargets(); };
 function drawHist(){
-  const h = store.get('hist', []); if(!h.length) return;
+  const all = store.get('hist', []), h = all.filter(x => x.c === C.id);
+  if(!h.length){ $('hist').innerHTML = `<p class="hint">Здесь появятся ваши монологи этой главы после первой проверки.${all.length ? ' Всего монологов во всех главах: ' + all.length + '.' : ''}</p>`; return }
   const max = Math.max(...h.map(x => x.w), 100);
-  $('hist').innerHTML = h.slice(-8).reverse().map(x => `<div><span>${esc(x.d)}</span><span title="${esc(x.t)}"><i style="width:${Math.round(x.w/max*100)}%"></i></span><span>${x.w} сл.</span></div>`).join('') + `<p class="hint">Всего монологов: ${h.length}. Длина полосы — количество слов.</p>`;
+  $('hist').innerHTML = h.slice(-8).reverse().map(x => `<div><span>${esc(x.d)}</span><span title="${esc(x.t)}"><i style="width:${Math.round(x.w/max*100)}%"></i></span><span>${x.w} сл.</span></div>`).join('') + `<p class="hint">Монологов в этой главе: ${h.length}, во всех главах: ${all.length}. Длина полосы — количество слов.</p>`;
 }
 const CHECK = ['Есть вступление, 2–3 мысли и вывод','Хотя бы один пример из жизни (sin ir más lejos...)','Не замолкал(а) дольше 3 секунд','Прослушал(а) себя и записал(а) 3 фразы, которые не получилось сказать'];
 $('checklist').innerHTML = CHECK.map((c,i) => `<label class="ck"><input type="checkbox" id="ck${i}">${esc(c)}</label>`).join('');
 
 // ---------- texts & speech synthesis ----------
-$('ttopic').innerHTML = D.TOPICS.map((t,i) => `<option value="${i}">${esc(t.title)}</option>`).join('');
 function drawText(){
-  const t = D.TOPICS[+$('ttopic').value];
+  const t = C.topics[+$('ttopic').value] || C.topics[0];
   $('ttext').innerHTML = t.text.split('\n\n').map((p,i) => `<p data-i="${i}">` + p.split(/(\*\*.+?\*\*)/).map(s => s.startsWith('**') ? `<b>${esc(s.slice(2,-2))}</b>` : `<span class="n">${esc(s)}</span>`).join('') + '</p>').join('');
   $('tnote').textContent = t.note;
   $('texp').innerHTML = t.expressions.map(([es,ru]) => `<div><span class="w">${esc(es)}</span><br>${esc(ru)}</div>`).join('');
 }
-$('ttopic').onchange = () => { speechSynthesis && speechSynthesis.cancel(); drawText() };
+$('ttopic').onchange = () => { window.speechSynthesis && speechSynthesis.cancel(); cset('ttopic', +$('ttopic').value); drawText() };
 $('retell').onclick = () => { const on = $('ttext').classList.toggle('retell'); $('retell').setAttribute('aria-pressed', on); $('retell').classList.toggle('main', on); $('retell').classList.toggle('ghost', !on); };
 function voice(){
   const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
@@ -371,24 +406,11 @@ $('slow').onclick = () => readText(.75);
 $('ttext').addEventListener('click', e => { const p = e.target.closest('p'); if(p && window.speechSynthesis){ speechSynthesis.cancel(); document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking')); p.classList.add('speaking'); speak(p.textContent, .9, () => p.classList.remove('speaking')) } });
 
 // ---------- cards (Leitner) ----------
-const DECKS = [
- ['top', 'Выражения тем', [...new Map(D.TOPICS.flatMap(t => t.expressions.map(([es,ru]) => [es, {es, ru, ex:''}]))).values()]],
- ['syn', 'Синонимы к базовым словам', D.SYNONYMS.flatMap(([b,ru,items]) => items.map(([v,lv,note,ex,tr]) => ({es: v, ru: `${tr}\n(вместо «${b}»)`, ex})))],
- ['cli', 'Клише для монолога', D.CLICHES.flatMap(([fn,items]) => items.map(([es,ru]) => ({es, ru: `${ru}\n(${fn.toLowerCase()})`, ex:''})))],
- ['com', 'Фразеологизмы: общие', D.IDIOMS_COMMON.map(([es,ru,ex]) => ({es, ru, ex}))],
- ['ar', 'Фразеологизмы: Аргентина', D.IDIOMS_AR.concat(D.IDIOMS_AR_STRONG).map(([es,ru,ex]) => ({es, ru, ex}))],
- ['es', 'Фразеологизмы: Испания', D.IDIOMS_ES.map(([es,ru,ex]) => ({es, ru, ex}))],
-].concat(D.NAV ? [
- ['nvoc', '🎄 Праздники: лексика', D.NAV.voc],
- ['nfr', '🎄 Праздники: поздравления и идиомы', D.NAV.fr],
- ['nsl', '✨ Словечки и фразочки', D.NAV.sl],
-] : []);
-$('deck').innerHTML = DECKS.map(([id,n,c]) => `<option value="${id}">${esc(n)} (${c.length})</option>`).join('');
-$('deck').value = store.get('deck', 'syn'); $('dir').value = store.get('dir', 'ru');
-let box = store.get('box', {}), cur = null, step = store.get('step', 0);
-const key = c => $('deck').value + '|' + c.es;
+let DECKS = [], cur = null;
+const deck = () => DECKS.find(d => d.id === $('deck').value) || DECKS[0];
+const key = c => deck().id + '|' + c.es;
 function pick(){
-  const cards = DECKS.find(d => d[0] === $('deck').value)[2];
+  const cards = deck().cards;
   // меньше коробка — чаще; выученные (3+) появляются изредка
   const pool = cards.filter(c => (box[key(c)]||0) < 3);
   const src = pool.length && Math.random() > .1 ? pool : cards;
@@ -397,7 +419,7 @@ function pick(){
   return (cands.length ? cands : src)[Math.floor(Math.random() * (cands.length || src.length))];
 }
 function drawCard(){
-  const cards = DECKS.find(d => d[0] === $('deck').value)[2];
+  const cards = deck().cards;
   if(!cur || !cards.includes(cur)) cur = pick();
   const ru = $('dir').value === 'ru';
   $('cf').textContent = ru ? cur.ru.split('\n')[0] : cur.es;
@@ -406,30 +428,56 @@ function drawCard(){
   if(ru && hint) $('cf').insertAdjacentHTML('beforeend', `<div class="note">${esc(hint)}</div>`);
   $('ce').innerHTML = md(cur.ex);
   $('cb').hidden = $('ce').hidden = true; $('grade').hidden = true; $('show').hidden = false;
-  const learned = cards.filter(c => (box[key(c)]||0) >= 3).length;
-  $('cnum').textContent = `Карточек в колоде: ${cards.length}`; $('clearned').textContent = `Выучено: ${learned}`;
+  $('cnum').textContent = `Карточек в колоде: ${cards.length}`; $('clearned').textContent = `Выучено: ${learnedIn(deck())}`;
 }
 function reveal(){ $('cb').hidden = false; $('ce').hidden = !cur.ex; $('grade').hidden = false; $('show').hidden = true; $('yes').focus() }
-function grade(ok){ const k = key(cur); box[k] = ok ? (box[k]||0) + 1 : 0; store.set('box', box); cur = pick(); drawCard() }
+function grade(ok){ const k = key(cur); box[k] = ok ? (box[k]||0) + 1 : 0; store.set('box', box); cur = pick(); drawCard(); drawChaps() }
 $('show').onclick = reveal; $('card').onclick = () => { if($('cb').hidden) reveal() };
 $('yes').onclick = () => grade(true); $('no').onclick = () => grade(false);
 $('csay').onclick = () => { speechSynthesis.cancel(); speak(cur.es.replace(/\(.*?\)|\+.*?(?=\/|$)|\.\.\./g,' '), .9) };
-$('deck').onchange = () => { store.set('deck', $('deck').value); cur = null; drawCard() };
+$('deck').onchange = () => { cset('deck', $('deck').value); cur = null; drawCard() };
+$('dir').value = store.get('dir', 'ru');
 $('dir').onchange = () => { store.set('dir', $('dir').value); drawCard() };
 addEventListener('keydown', e => { if($('v-cards').hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.key === ' ' && $('cb').hidden){ e.preventDefault(); reveal() } else if(!$('cb').hidden && e.key === 'ArrowRight') grade(true); else if(!$('cb').hidden && e.key === 'ArrowLeft') grade(false) });
 
 // ---------- reference ----------
+const row = (w, tag, ex, tr) => `<div><span class="w">${esc(w)}</span> ${tagHtml(tag)}${ex ? `<br><i>${md(ex)}</i>` : ''}${tr ? `<br><span class="note">${esc(tr)}</span>` : ''}</div>`;
 function drawRef(){
   const s = $('rsec').value, q = norm($('rq').value).trim();
   const hit = txt => !q || norm(txt).includes(q);
   let h = '';
-  if(s === 'syn') h = D.SYNONYMS.map(([b,ru,items]) => { const it = items.filter(i => hit(b + ' ' + ru + ' ' + i.join(' '))); return it.length ? `<h3>${esc(b)} <span class="note">— ${esc(ru)}</span></h3>` + it.map(([v,lv,note,ex,tr]) => `<div><span class="w">${esc(v)}</span> ${tagHtml(lv + ',' + note)}<br><i>${md(ex)}</i><br><span class="note">${esc(tr)}</span></div>`).join('') : '' }).join('');
-  if(s === 'cli') h = D.CLICHES.map(([fn,items]) => { const it = items.filter(i => hit(fn + ' ' + i.join(' '))); return it.length ? `<h3>${esc(fn)}</h3>` + it.map(([es,ru]) => `<div><span class="w">${esc(es)}</span><br>${esc(ru)}</div>`).join('') : '' }).join('');
-  if(s === 'idi') h = [['Общие', D.IDIOMS_COMMON], ['Аргентина', D.IDIOMS_AR], ['Испания', D.IDIOMS_ES], ['Грубовато: понимать, употреблять осторожно', D.IDIOMS_AR_STRONG]].map(([n, rows]) => { const it = rows.filter(r => hit(r.join(' '))); return it.length ? `<h3>${esc(n)}</h3>` + it.map(([es,ru,ex]) => `<div><span class="w">${esc(es)}</span> — ${esc(ru)}<br><i class="note">${esc(ex)}</i></div>`).join('') : '' }).join('');
-  if(s === 'gra') h = D.GRAMMAR.filter(g => hit(g[0] + ' ' + g[1] + ' ' + g[2].join(' '))).map(([t,d,ex]) => `<div class="gr"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${ex.map(e => `<li>${md(e)}</li>`).join('')}</ul></div>`).join('');
+  if(s === 'voc') h = C.vocab.map(t => { const bl = t.blocks.map(([bes, bru, items]) => { const it = items.filter(i => hit(i.join(' '))); return it.length ? `<h3>${esc(bes)} <span class="note">— ${esc(bru)}</span></h3>` + it.map(([w,tg,ex,tr]) => row(w,tg,ex,tr)).join('') : '' }).join(''); return bl ? (C.vocab.length > 1 ? `<h2 style="margin-top:22px">${esc(t.topic)}</h2>` : '') + bl : '' }).join('');
+  if(s === 'cidi'){ const it = C.idioms.filter(r => hit(r.join(' '))); h = it.length ? `<h3>${esc(C.idioms_t)}</h3>` + it.map(([es,ru,ex]) => row(es, '', ex, ru)).join('') : '' }
+  if(s === 'slang'){ const a = C.words.filter(r => hit(r.join(' '))), b = C.daily.filter(r => hit(r.join(' '))); h = (a.length ? '<h3>Вкусные слова</h3>' + a.map(([w,lv,ru,ex]) => row(w, lv, ex, ru)).join('') : '') + (b.length ? '<h3>Фразы на каждый день</h3>' + b.map(([w,ru,ex]) => row(w, '', ex, ru)).join('') : '') }
+  if(s === 'cgra'){ const g = C.grammar; h = `<h2>${esc(g.title)}</h2>` + g.rules.filter(r => hit(r[0] + ' ' + r[1] + ' ' + r[2].join(' '))).map(([t,d,ex]) => `<div class="gr"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${ex.map(e => `<li>${md(e)}</li>`).join('')}</ul></div>`).join('') + `<h3>Упражнение</h3><p class="hint">Скажите ответ вслух, потом нажмите на размытый текст, чтобы проверить.</p><ol class="drill">${g.drill.map(([a,b]) => `<li>${esc(a)} → <span class="ans" tabindex="0">${esc(b)}</span></li>`).join('')}</ol>` }
+  if(s === 'syn') h = CM.SYNONYMS.map(([b,ru,items]) => { const it = items.filter(i => hit(b + ' ' + ru + ' ' + i.join(' '))); return it.length ? `<h3>${esc(b)} <span class="note">— ${esc(ru)}</span></h3>` + it.map(([v,lv,note,ex,tr]) => `<div><span class="w">${esc(v)}</span> ${tagHtml(lv + ',' + note)}<br><i>${md(ex)}</i><br><span class="note">${esc(tr)}</span></div>`).join('') : '' }).join('');
+  if(s === 'cli') h = CM.CLICHES.map(([fn,items]) => { const it = items.filter(i => hit(fn + ' ' + i.join(' '))); return it.length ? `<h3>${esc(fn)}</h3>` + it.map(([es,ru]) => `<div><span class="w">${esc(es)}</span><br>${esc(ru)}</div>`).join('') : '' }).join('');
+  if(s === 'idi') h = [['Общие', CM.IDIOMS_COMMON], ['Аргентина', CM.IDIOMS_AR], ['Испания', CM.IDIOMS_ES], ['Грубовато: понимать, употреблять осторожно', CM.IDIOMS_AR_STRONG]].map(([n, rows]) => { const it = rows.filter(r => hit(r.join(' '))); return it.length ? `<h3>${esc(n)}</h3>` + it.map(([es,ru,ex]) => `<div><span class="w">${esc(es)}</span> — ${esc(ru)}<br><i class="note">${esc(ex)}</i></div>`).join('') : '' }).join('');
+  if(s === 'gra') h = CM.GRAMMAR.filter(g => hit(g[0] + ' ' + g[1] + ' ' + g[2].join(' '))).map(([t,d,ex]) => `<div class="gr"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${ex.map(e => `<li>${md(e)}</li>`).join('')}</ul></div>`).join('');
   $('rlist').innerHTML = h || '<p class="hint">Ничего не найдено.</p>';
 }
-$('rsec').onchange = drawRef; $('rq').oninput = drawRef;
+$('rsec').onchange = () => { cset('rsec', $('rsec').value); drawRef() }; $('rq').oninput = drawRef;
+$('rlist').addEventListener('click', e => { const a = e.target.closest('.ans'); if(a) a.classList.toggle('on') });
+$('rlist').addEventListener('keydown', e => { const a = e.target.closest('.ans'); if(a && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); a.classList.toggle('on') } });
+
+// ---------- chapter switching ----------
+function setChapter(id){
+  C = CH.find(c => c.id === id) || CH[0]; store.set('chap', C.id);
+  window.speechSynthesis && speechSynthesis.cancel();
+  TOPICS = C.topics.concat([FREE]);
+  $('topic').innerHTML = TOPICS.map((t,i) => `<option value="${i}">${esc(t.title)}${t.ru?' — '+esc(t.ru):''}</option>`).join('');
+  $('topic').value = Math.min(cget('topic', 0), TOPICS.length - 1);
+  $('ttopic').innerHTML = C.topics.map((t,i) => `<option value="${i}">${esc(t.ttitle)}</option>`).join('');
+  $('ttopic').value = Math.min(cget('ttopic', 0), C.topics.length - 1);
+  DECKS = C.decks.concat(COMMON_DECKS);
+  $('deck').innerHTML = `<optgroup label="${esc(C.title)}">` + C.decks.map(d => `<option value="${d.id}">${esc(d.name)} (${d.cards.length})</option>`).join('') + '</optgroup><optgroup label="Общие для всех глав">' + COMMON_DECKS.map(d => `<option value="${d.id}">${esc(d.name)} (${d.cards.length})</option>`).join('') + '</optgroup>';
+  const dk = cget('deck', C.decks[0].id); $('deck').value = DECKS.some(d => d.id === dk) ? dk : C.decks[0].id; cur = null;
+  $('rsec').innerHTML = `<optgroup label="${esc(C.title)}"><option value="voc">Лексика главы</option><option value="cidi">${esc(C.idioms_t)}</option><option value="slang">Словечки и фразочки</option><option value="cgra">Грамматика: ${esc(C.grammar.title.toLowerCase())}</option></optgroup><optgroup label="Общее"><option value="syn">Синонимы к базовым словам</option><option value="cli">Клише для монолога</option><option value="idi">Фразеологизмы</option><option value="gra">Грамматика C1</option></optgroup>`;
+  $('rsec').value = cget('rsec', 'voc'); if(!$('rsec').value) $('rsec').value = 'voc';
+  $('rq').value = '';
+  drawChaps(); newQuestion(); renderTargets(); drawHist(); drawText(); drawRef();
+  if(!$('v-cards').hidden) drawCard();
+}
 
 // ---------- palettes ----------
 const PALS = [
@@ -460,7 +508,8 @@ $('pals').addEventListener('click', e => { const b = e.target.closest('.pal'); i
 applyPal(store.get('pal', 'boloto'));
 
 // ---------- start ----------
-newQuestion(); renderTargets(); resetClock(); drawHist(); drawText(); drawRef();
+// старые колоды общего раздела сохраняют прогресс: ключи syn|…, cli|… и т. д. не менялись
+setChapter(C.id); resetClock();
 show(location.hash.slice(1) || 'mono');
 }
 </script>
