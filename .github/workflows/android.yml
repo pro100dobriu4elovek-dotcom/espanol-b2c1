@@ -1,13 +1,13 @@
 # Android-приложение.
-# Тег app-vX.Y.Z → подписанный APK и релиз на GitHub (git tag app-v1.2.3 && git push origin app-v1.2.3).
-# Изменения в app/ на main → контрольная debug-сборка без релиза.
+# Новая версия в app/version.txt → подписанный APK и релиз app-vX.Y.Z на GitHub.
+# Другие изменения в app/ → контрольная debug-сборка без релиза.
 name: Android APK
 
 on:
   push:
-    tags: ['app-v*']
     branches: [main]
     paths: ['app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,8 +15,6 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    env:
-      RELEASE: ${{ startsWith(github.ref, 'refs/tags/app-v') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -30,8 +28,16 @@ jobs:
           java-version: 21
 
       - name: Версия
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$RELEASE" = true ]; then V="${GITHUB_REF_NAME#app-v}"; else V="0.0.$GITHUB_RUN_NUMBER"; fi
+          V="$(tr -d '[:space:]' < app/version.txt)"
+          if gh release view "app-v$V" > /dev/null 2>&1; then
+            echo "Релиз app-v$V уже есть: контрольная сборка"; RELEASE=false; V="0.0.$GITHUB_RUN_NUMBER"
+          else
+            echo "Новая версия $V: выпускаю релиз"; RELEASE=true
+          fi
+          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
           IFS=. read -r MA MI PA <<< "$V"
           echo "APP_VERSION=$V" >> "$GITHUB_ENV"
           echo "APP_CODE=$(( MA * 10000 + MI * 100 + PA ))" >> "$GITHUB_ENV"
@@ -79,6 +85,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" Espanol-B2-C1.apk \
+          gh release create "app-v$APP_VERSION" Espanol-B2-C1.apk --target "$GITHUB_SHA" \
             --title "Español B2–C1 для Android, версия $APP_VERSION" \
             --notes "Скачайте файл **Espanol-B2-C1.apk** ниже и откройте его на телефоне. Android попросит разрешить установку из этого источника: разрешите. Новая версия ставится поверх старой, прогресс сохраняется."
