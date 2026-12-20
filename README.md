@@ -10,6 +10,9 @@
 |---|---|
 | 🎄 Navidad y Año Nuevo — праздничный выпуск | [book/Navidad_y_Ano_Nuevo.pdf](book/Navidad_y_Ano_Nuevo.pdf) |
 | 1 · Cuerpo y salud — тело и здоровье | [book/Libro1_Cuerpo_y_salud.pdf](book/Libro1_Cuerpo_y_salud.pdf) |
+| 2 · Mente y emociones — психика | [book/Libro2_Mente_y_emociones.pdf](book/Libro2_Mente_y_emociones.pdf) |
+| 3 · Sociedad y dinero — общество и деньги | [book/Libro3_Sociedad_y_dinero.pdf](book/Libro3_Sociedad_y_dinero.pdf) |
+| 4 · La vida diaria — быт до мелочей | [book/Libro4_La_vida_diaria.pdf](book/Libro4_La_vida_diaria.pdf) |
 
 В тренажёре у каждой главы свои темы для монолога, тексты, колоды карточек и справочник.
 Прогресс (выученные карточки, история монологов) хранится в браузере отдельно по каждой главе.
