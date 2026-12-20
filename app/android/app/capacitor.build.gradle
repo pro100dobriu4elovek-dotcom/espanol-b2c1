@@ -10,7 +10,6 @@ android {
 dependencies {
     implementation project(':capacitor-app')
     implementation project(':capacitor-browser')
-    implementation project(':capacitor-community-speech-recognition')
     implementation project(':capacitor-community-text-to-speech')
 
 }

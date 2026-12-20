@@ -306,43 +306,42 @@ $('go').onclick = () => {
 
 // speech recognition: Claude dictation in the artifact, Web Speech API in a browser
 let micOn = false, micAuto = false, dict = null, sr = null, base = '';
-// Android: системное распознавание речи Google; без интернета работает, если скачан испанский языковой пакет
-const NSR = NATIVE && PL.SpeechRecognition;
-let nCur = '', nWait = null, nPoll = null, nStarting = false, nReady = null;
+// Android: распознавание речи Google через плагин приложения (EsSpeech); без интернета — если скачан испанский
+const NSR = NATIVE && PL.EsSpeech;
+const MIC_HINT = $('michint').textContent;
+const OFFLINE_HOW = 'Чтобы распознавание работало без интернета, откройте приложение Google → нажмите на свой аватар → Настройки → Голосовой поиск → Распознавание речи офлайн и скачайте Español (названия пунктов на разных телефонах немного отличаются).';
+let nCur = '', nGrace = null, nInited = false;
 function nShow(){ $('speech').value = base + (nCur ? (base ? ' ' : '') + nCur : ''); markTargets() }
-function nCommit(){ if(nCur){ base = (base ? base.replace(/\s*$/,' ') : '') + nCur.trim(); nCur = '' } }
-async function nRun(){
-  nStarting = true; nCur = '';
-  try{ await NSR.start({language: lang(), maxResults: 1, partialResults: true, popup: false}) }catch(e){}
-  nStarting = false;
+function nCommit(t){ t = String(t || nCur).trim(); nCur = ''; if(t) base = (base ? base.replace(/\s*$/,' ') : '') + t }
+function nMsg(code){
+  const c = ` (код ${code})`;
+  if(code === 1 || code === 2) return 'Нет интернета или он очень медленный' + c + '. ' + OFFLINE_HOW;
+  if(code === 12 || code === 13) return 'Распознаватель телефона не знает испанский' + c + '. Установите или обновите приложение Google из магазина приложений. ' + OFFLINE_HOW;
+  if(code === 3) return 'Микрофон занят' + c + ': остановите запись голоса или другое приложение, которое пользуется микрофоном.';
+  if(code === 9) return 'Нет доступа к микрофону' + c + '. Разрешите его: Настройки телефона → Приложения → Español B2–C1 → Разрешения → Микрофон.';
+  if(code === 4 || code === 11 || code === 10) return 'Сервер распознавания Google не ответил' + c + '. Попробуйте ещё раз через минуту.';
+  return 'Распознавание остановилось' + c + '. Нажмите «Распознавать речь» ещё раз. Если повторяется, напишите мне этот код.';
 }
-// распознаватель Android сам останавливается на паузах: дожидаемся итогового текста и запускаем снова
-function nNext(ms){ clearTimeout(nWait); nWait = setTimeout(() => { nWait = null; nCommit(); nShow(); if(micOn) nRun() }, ms) }
-function nFail(msg){ setMic(false); $('mic').hidden = true; micAuto = false; $('michint').textContent = msg }
-async function nInit(){
-  try{
-    const a = await NSR.available();
-    if(!a.available){ nFail('На телефоне нет службы распознавания речи. Установите приложение Google и включите в нём голосовой ввод.'); return false }
-    let p = await NSR.checkPermissions();
-    if(p.speechRecognition !== 'granted') p = await NSR.requestPermissions();
-    if(p.speechRecognition !== 'granted'){ nFail('Нет доступа к микрофону. Разрешите его: Настройки телефона → Приложения → Español B2–C1 → Разрешения.'); return false }
-    NSR.addListener('partialResults', d => { const t = d && d.matches && d.matches[0]; if(!t || !micOn) return; nCur = t; nShow(); if(nWait) nNext(150) });
-    NSR.addListener('listeningState', st => { if(st && st.status === 'stopped' && micOn) nNext(900) });
-    return true;
-  }catch(e){ nFail('Распознавание речи недоступно. Надиктуйте текст микрофоном на клавиатуре телефона.'); return false }
+function nInit(){
+  if(nInited) return; nInited = true;
+  NSR.addListener('partial', d => { if(!micOn && !nGrace) return; nCur = d.text || ''; nShow() });
+  NSR.addListener('final', d => { if(!micOn && !nGrace) return; nCommit(d.text); nShow(); if(nGrace && !micOn){ clearTimeout(nGrace); nGrace = null } });
+  NSR.addListener('state', d => {
+    if(d.state === 'listening' && micOn) $('michint').textContent = `Слушаю (${d.lang}${d.google ? ', Google' : ''}). Говорите, паузы не страшны.`;
+    if(d.state === 'stopped' && micOn){ setMic(false); nCommit(); nShow(); $('michint').textContent = nMsg(d.code) }
+  });
 }
 async function nStart(){
-  if(!nReady) nReady = nInit();
-  if(!await nReady){ nReady = null; return }
+  nInit(); clearTimeout(nGrace); nGrace = null;
   base = $('speech').value.trim(); nCur = '';
-  setMic(true); nRun();
-  clearInterval(nPoll);
-  nPoll = setInterval(async () => {
-    if(!micOn || nWait || nStarting) return;
-    try{ const r = await NSR.isListening(); if(!r.listening && micOn && !nWait && !nStarting) nNext(300) }catch(e){}
-  }, 1500);
+  setMic(true); $('michint').textContent = 'Включаю распознавание…';
+  try{ await NSR.start({language: lang()}) }
+  catch(e){
+    setMic(false); const code = e && e.code, m = String(e && e.message || e);
+    $('michint').textContent = code === 'permission' ? nMsg(9) : code === 'unavailable' ? 'На телефоне нет службы распознавания речи. Установите приложение Google из магазина приложений и попробуйте снова.' : 'Не удалось включить распознавание: ' + m;
+  }
 }
-function nStop(){ clearTimeout(nWait); nWait = null; clearInterval(nPoll); NSR.stop().catch(() => {}); nCommit(); nShow() }
+function nStop(){ NSR.stop().catch(() => {}); clearTimeout(nGrace); nGrace = setTimeout(() => { nGrace = null; nCommit(); nShow() }, 1500); $('michint').textContent = MIC_HINT }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function setMic(on){ micOn = on; $('mic').textContent = on ? 'Остановить распознавание' : 'Распознавать речь'; $('mic').classList.toggle('main', on); $('mic').classList.toggle('ghost', !on); }
 function startMic(){
@@ -588,6 +587,7 @@ async function checkUpdates(){
   try{
     const info = await PL.App.getInfo();
     $('appver').textContent = `Версия приложения ${info.version}. Новые темы приходят с сайта сами, о новой версии приложения появится сообщение вверху.`; $('appver').hidden = false;
+    if(NSR) NSR.info().then(r => { $('appver').textContent += ` Распознавание речи: ${r.google ? 'Google' : r.available ? 'служба телефона (' + (r.services || []).join(', ') + ')' : 'не найдено'}; микрофон ${r.mic ? 'разрешён' : 'ещё не разрешён'}.` }).catch(() => {});
     const r = await fetch(RELEASES, {cache: 'no-store', headers: {Accept: 'application/vnd.github+json'}});
     if(r.ok){
       const rel = await r.json(), apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
