@@ -173,6 +173,11 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
  <h2 style="margin-top:28px">Книги</h2>
  <p class="sub">PDF для чтения: из них взят весь материал тренажёра. Прогресс карточек и монологов хранится отдельно по каждой главе.</p>
  <div class="books" id="books"></div>
+ <div id="offl" hidden>
+  <h2 style="margin-top:28px">Распознавание без интернета</h2>
+  <p class="sub" id="offlText">Проверяю, скачан ли испанский…</p>
+  <div class="row"><button class="main" id="offlBtn" hidden>Скачать испанский</button></div>
+ </div>
  <p class="sub" id="appver" hidden style="margin-top:24px"></p>
 </section>
 </main>
@@ -309,7 +314,9 @@ let micOn = false, micAuto = false, dict = null, sr = null, base = '';
 // Android: распознавание речи Google через плагин приложения (EsSpeech); без интернета — если скачан испанский
 const NSR = NATIVE && PL.EsSpeech;
 const MIC_HINT = $('michint').textContent;
-const OFFLINE_HOW = 'Чтобы распознавание работало без интернета, откройте приложение Google → нажмите на свой аватар → Настройки → Голосовой поиск → Распознавание речи офлайн и скачайте Español (названия пунктов на разных телефонах немного отличаются).';
+const OFFLINE_HOW = 'Чтобы распознавание работало без интернета, скачайте испанский: ⚙ → «Распознавание без интернета». Если там кнопки нет: приложение Google → ваш аватар → Настройки → Голосовой поиск → Распознавание речи офлайн → Español (названия пунктов на разных телефонах немного отличаются).';
+const GBOARD = 'Пока можно диктовать с клавиатуры: добавьте в Gboard испанский (настройки Gboard → Языки), переключитесь на него значком глобуса и нажмите микрофон на клавиатуре.';
+const svcName = s => s === 'default' ? 'служба телефона' : s === 'ondevice' ? 'на устройстве' : /googlequicksearchbox/.test(s) ? 'приложение Google' : /google\.android\.(tts|as)/.test(s) ? 'Google' : /samsung/.test(s) ? 'Samsung' : s || 'служба телефона';
 let nCur = '', nGrace = null, nInited = false;
 function nShow(){ $('speech').value = base + (nCur ? (base ? ' ' : '') + nCur : ''); markTargets() }
 function nCommit(t){ t = String(t || nCur).trim(); nCur = ''; if(t) base = (base ? base.replace(/\s*$/,' ') : '') + t }
@@ -318,8 +325,10 @@ function nMsg(code){
   if(code === 1 || code === 2) return 'Нет интернета или он очень медленный' + c + '. ' + OFFLINE_HOW;
   if(code === 12 || code === 13) return 'Распознаватель телефона не знает испанский' + c + '. Установите или обновите приложение Google из магазина приложений. ' + OFFLINE_HOW;
   if(code === 3) return 'Микрофон занят' + c + ': остановите запись голоса или другое приложение, которое пользуется микрофоном.';
+  if(code === 8) return 'Служба распознавания занята другим приложением' + c + '. Закройте его и нажмите «Распознавать речь» ещё раз.';
   if(code === 9) return 'Нет доступа к микрофону' + c + '. Разрешите его: Настройки телефона → Приложения → Español B2–C1 → Разрешения → Микрофон.';
-  if(code === 4 || code === 11 || code === 10) return 'Сервер распознавания Google не ответил' + c + '. Попробуйте ещё раз через минуту.';
+  if(code === 11 || code === 5 || code === -1) return 'Служба распознавания телефона обрывает связь' + c + ', и другие службы тоже не сработали. Обновите в Play Маркете приложения «Google» и «Распознавание и синтез речи Google», перезапустите телефон. ' + GBOARD;
+  if(code === 4 || code === 10) return 'Сервер распознавания Google не ответил' + c + '. Попробуйте ещё раз через минуту. Если включён VPN, попробуйте без него. ' + GBOARD;
   return 'Распознавание остановилось' + c + '. Нажмите «Распознавать речь» ещё раз. Если повторяется, напишите мне этот код.';
 }
 function nInit(){
@@ -327,12 +336,15 @@ function nInit(){
   NSR.addListener('partial', d => { if(!micOn && !nGrace) return; nCur = d.text || ''; nShow() });
   NSR.addListener('final', d => { if(!micOn && !nGrace) return; nCommit(d.text); nShow(); if(nGrace && !micOn){ clearTimeout(nGrace); nGrace = null } });
   NSR.addListener('state', d => {
-    if(d.state === 'listening' && micOn) $('michint').textContent = `Слушаю (${d.lang}${d.google ? ', Google' : ''}). Говорите, паузы не страшны.`;
+    if(d.state === 'listening' && micOn) $('michint').textContent = `Слушаю (${d.lang}, ${svcName(d.service)}). Говорите, паузы не страшны.`;
+    if(d.state === 'switching' && micOn){ nCommit(); nShow(); $('michint').textContent = `Служба распознавания оборвала связь (код ${d.code}), переключаюсь: ${svcName(d.service)}…` }
     if(d.state === 'stopped' && micOn){ setMic(false); nCommit(); nShow(); $('michint').textContent = nMsg(d.code) }
   });
 }
 async function nStart(){
   nInit(); clearTimeout(nGrace); nGrace = null;
+  // на телефоне микрофон работает на что-то одно: сначала останавливаем запись голоса
+  if(mr && mr.state === 'recording'){ stopRec(); await new Promise(r => setTimeout(r, 400)) }
   base = $('speech').value.trim(); nCur = '';
   setMic(true); $('michint').textContent = 'Включаю распознавание…';
   try{ await NSR.start({language: lang()}) }
@@ -377,6 +389,7 @@ function stopRec(){ if(mr && mr.state === 'recording') mr.stop() }
 if(navigator.mediaDevices && window.MediaRecorder) $('rec').hidden = false;
 $('rec').onclick = async () => {
   if(mr && mr.state === 'recording'){ stopRec(); return }
+  if(NSR && micOn){ micAuto = false; stopMic(); await new Promise(r => setTimeout(r, 600)); $('michint').textContent = 'На телефоне микрофон работает на что-то одно, поэтому распознавание выключено на время записи. Чтобы снова распознавать, нажмите «Распознавать речь».' }
   try{
     const st = await navigator.mediaDevices.getUserMedia({audio:true});
     mr = new MediaRecorder(st); chunks = [];
@@ -587,7 +600,7 @@ async function checkUpdates(){
   try{
     const info = await PL.App.getInfo();
     $('appver').textContent = `Версия приложения ${info.version}. Новые темы приходят с сайта сами, о новой версии приложения появится сообщение вверху.`; $('appver').hidden = false;
-    if(NSR) NSR.info().then(r => { $('appver').textContent += ` Распознавание речи: ${r.google ? 'Google' : r.available ? 'служба телефона (' + (r.services || []).join(', ') + ')' : 'не найдено'}; микрофон ${r.mic ? 'разрешён' : 'ещё не разрешён'}.` }).catch(() => {});
+    if(NSR) NSR.info().then(r => { const sv = r.services || []; $('appver').textContent += ` Распознавание речи: ${r.available || sv.length ? (sv.length ? sv.join(', ') : 'служба телефона') + (r.ondevice ? ', на устройстве' : '') : 'не найдено'}; микрофон ${r.mic ? 'разрешён' : 'ещё не разрешён'}.` }).catch(() => {});
     const r = await fetch(RELEASES, {cache: 'no-store', headers: {Accept: 'application/vnd.github+json'}});
     if(r.ok){
       const rel = await r.json(), apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
@@ -595,12 +608,35 @@ async function checkUpdates(){
     }
   }catch(e){}
 }
+// испанский для распознавания без интернета (Android 13+ умеет скачать его по кнопке)
+async function offlineCheck(){
+  if(!NSR || !NSR.offline) return;
+  $('offl').hidden = false;
+  const es = a => (a || []).filter(x => /^es([-_]|$)/i.test(x));
+  let r = null;
+  try{ r = await Promise.race([NSR.offline({language: lang()}), new Promise(ok => setTimeout(() => ok(null), 8000))]) }catch(e){}
+  const t = $('offlText'), b = $('offlBtn'); b.hidden = true;
+  if(!r || !r.supported || r.error != null){ t.textContent = 'Телефон не сообщает, скачан ли испанский. ' + OFFLINE_HOW.replace(/^.*?Если там кнопки нет: /, 'Проверьте вручную: '); return }
+  const inst = es(r.installed), pend = es(r.pending), av = es(r.available);
+  if(inst.length){ t.textContent = `Испанский скачан (${inst.join(', ')}): распознавание работает и без интернета.`; return }
+  if(pend.length){ t.textContent = `Испанский скачивается (${pend.join(', ')}). Это может занять несколько минут, лучше по Wi-Fi.`; setTimeout(offlineCheck, 20000); return }
+  if(!av.length){ t.textContent = 'Телефон не умеет распознавать испанский без интернета. С интернетом всё работает.'; return }
+  const pick = [lang(), 'es-ES', 'es-US'].find(x => av.includes(x)) || av[0];
+  t.textContent = `Испанский (${pick}) можно скачать в телефон: тогда распознавание работает без интернета и не зависит от связи с Google. Лучше по Wi-Fi.`;
+  b.hidden = false;
+  b.onclick = async () => {
+    b.hidden = true;
+    try{ await NSR.download({language: pick}); t.textContent = 'Скачивание запущено. Следите за уведомлением телефона; когда закончится, здесь появится «Испанский скачан».'; setTimeout(offlineCheck, 15000) }
+    catch(e){ t.textContent = 'Телефон не дал скачать язык. ' + OFFLINE_HOW.replace(/^.*?Если там кнопки нет: /, 'Скачайте вручную: ') }
+  };
+}
 if(NATIVE){
   // PDF и прочие внешние ссылки открываются в браузере телефона
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="http"]'); if(a && PL.Browser){ e.preventDefault(); PL.Browser.open({url: a.href}).catch(() => {}) } });
   // кнопка «Назад»: из любой вкладки — к монологу, с монолога — выход
   if(PL.App) PL.App.addListener('backButton', () => { const v = views.find(x => !$('v-' + x).hidden); if(v && v !== 'mono') show('mono'); else PL.App.exitApp() });
   setTimeout(checkUpdates, 1500);
+  setTimeout(offlineCheck, 2500);
 }
 }
 </script>
