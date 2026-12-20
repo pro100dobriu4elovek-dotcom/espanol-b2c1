@@ -26,6 +26,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Версия
         env:
@@ -69,7 +70,12 @@ jobs:
         run: |
           chmod +x gradlew
           if [ "$RELEASE" = true ]; then TASK=assembleRelease; OUT=release/app-release.apk; else TASK=assembleDebug; OUT=debug/app-debug.apk; fi
-          ./gradlew "$TASK" --no-daemon -PappVersionName="$APP_VERSION" -PappVersionCode="$APP_CODE"
+          # Maven Central иногда отвечает 429 (слишком много запросов): повторяем с паузой
+          for try in 1 2 3; do
+            ./gradlew "$TASK" --no-daemon -PappVersionName="$APP_VERSION" -PappVersionCode="$APP_CODE" && break
+            [ "$try" = 3 ] && exit 1
+            echo "Повтор через $((try * 60)) с"; sleep $((try * 60))
+          done
           APK="app/build/outputs/apk/$OUT"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
           cp "$APK" "$GITHUB_WORKSPACE/Espanol-B2-C1.apk"
