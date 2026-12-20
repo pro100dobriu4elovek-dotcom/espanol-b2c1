@@ -1,0 +1,16 @@
+{
+  "appId": "io.github.pro100dobriu4elovek.espanol",
+  "appName": "Español B2–C1",
+  "webDir": "www",
+  "backgroundColor": "#3e5230",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

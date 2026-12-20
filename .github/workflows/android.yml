@@ -1,0 +1,84 @@
+# Android-приложение.
+# Тег app-vX.Y.Z → подписанный APK и релиз на GitHub (git tag app-v1.2.3 && git push origin app-v1.2.3).
+# Изменения в app/ на main → контрольная debug-сборка без релиза.
+name: Android APK
+
+on:
+  push:
+    tags: ['app-v*']
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE: ${{ startsWith(github.ref, 'refs/tags/app-v') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Версия
+        run: |
+          if [ "$RELEASE" = true ]; then V="${GITHUB_REF_NAME#app-v}"; else V="0.0.$GITHUB_RUN_NUMBER"; fi
+          IFS=. read -r MA MI PA <<< "$V"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+          echo "APP_CODE=$(( MA * 10000 + MI * 100 + PA ))" >> "$GITHUB_ENV"
+
+      - name: Проверка секрета
+        if: env.RELEASE == 'true'
+        env:
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$PW" ]; then
+            echo "::error::Нет секрета ANDROID_KEYSTORE_PASSWORD (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+
+      - name: Веб-часть приложения
+        working-directory: app
+        run: |
+          npm ci
+          python3 prepare.py
+          npx cap sync android
+
+      - name: Сборка APK
+        working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ env.RELEASE == 'true' && format('{0}/app/signing/espanol-release.p12', github.workspace) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: espanol
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ "$RELEASE" = true ]; then TASK=assembleRelease; OUT=release/app-release.apk; else TASK=assembleDebug; OUT=debug/app-debug.apk; fi
+          ./gradlew "$TASK" --no-daemon -PappVersionName="$APP_VERSION" -PappVersionCode="$APP_CODE"
+          APK="app/build/outputs/apk/$OUT"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/Espanol-B2-C1.apk"
+          ls -la "$GITHUB_WORKSPACE/Espanol-B2-C1.apk"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Espanol-B2-C1-${{ env.APP_VERSION }}
+          path: Espanol-B2-C1.apk
+
+      - name: Релиз
+        if: env.RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Espanol-B2-C1.apk \
+            --title "Español B2–C1 для Android, версия $APP_VERSION" \
+            --notes "Скачайте файл **Espanol-B2-C1.apk** ниже и откройте его на телефоне. Android попросит разрешить установку из этого источника: разрешите. Новая версия ставится поверх старой, прогресс сохраняется."

@@ -52,6 +52,15 @@ for slug, short in [('cuerpo', '1 · Тело'), ('mente', '2 · Психика'
     })
 
 data = {'COMMON': COMMON, 'CHAPTERS': chapters}
+# версия материалов: меняется только когда меняется содержимое (по ней приложение подтягивает обновления)
+import hashlib, time
+h = hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+vf = os.path.join(d, 'data_version.json')
+prev = json.load(open(vf)) if os.path.exists(vf) else {}
+v = prev['v'] if prev.get('hash') == h else int(time.strftime('%Y%m%d%H%M%S'))
+json.dump({'hash': h, 'v': v}, open(vf, 'w'))
+data = {'schema': 1, 'v': v, **data}
+open(os.path.join(d, 'data.json'), 'w').write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 js = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
 s = open(os.path.join(d, 'src.html')).read().replace('/*DATA*/', js)
 open(os.path.join(d, 'index.html'), 'w').write(s)

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Тренажёр Español B2–C1</title>
 <meta name="claude:search" content="Тренажёр разговорного испанского уровня B2–C1 по главам-книгам: праздники, тело и здоровье, психика, общество и деньги, быт. Монологи по темам с таймером, распознаванием речи и проверкой нужных выражений, образцы текстов с озвучкой и режимом пересказа, карточки с прогрессом по главам, фразеологизмы Испании и Аргентины, клише и синонимы. Похоже на разговорный клуб и Anki в одном приложении, в болотных тонах с десятью цветовыми темами.">
 <meta name="theme-color" content="#3e5230">
@@ -22,7 +22,7 @@ button.ghost{background:none;box-shadow:inset 0 0 0 2px var(--line)}
 select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-header{background:var(--acc);color:#fff;padding:18px max(16px,4vw) 0;position:relative;overflow:hidden}
+header{background:var(--acc);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,4vw) 0;position:relative;overflow:hidden}
 header::after{content:"";position:absolute;right:-50px;top:-105px;width:190px;height:190px;border-radius:50%;background:var(--sun);opacity:.95}
 header::before{content:"";position:absolute;right:96px;top:14px;width:54px;height:54px;border-radius:50%;background:var(--moon);z-index:1}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:2;max-width:1100px;margin:auto}
@@ -34,7 +34,8 @@ header select{background:#fff;color:#1f1a17;border:0}
 nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:14px auto 0;position:relative;z-index:2;scrollbar-width:none}
 nav button{flex:none;background:none;color:#fff;border-radius:12px 12px 0 0;opacity:.85}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-main{max-width:1100px;margin:auto;padding:20px max(16px,4vw) 60px}
+main{max-width:1100px;margin:auto;padding:20px max(16px,4vw) calc(60px + env(safe-area-inset-bottom,0px))}
+.upd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:2px solid var(--sun);border-radius:14px;padding:10px 14px;margin:0 0 16px}.upd span{flex:1 1 180px;font-weight:700}.upd .x{background:none;padding:4px 10px;font-size:20px;line-height:1}
 h2{font-size:24px;line-height:1.15;margin:0 0 10px}
 h3{font-size:17px;margin:18px 0 8px}
 .sub{color:var(--soft);margin:0 0 12px}
@@ -107,6 +108,7 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
  </nav>
 </header>
 <main>
+<div class="upd" id="upd" hidden role="status"><span id="updText"></span><button class="main" id="updBtn"></button><button class="x" id="updX" aria-label="Закрыть">×</button></div>
 <div class="chaps" id="chaps" aria-label="Главы"></div>
 <div class="chapinfo"><div><b id="chapTitle"></b> <span id="chapRu"></span></div><span id="chapProg"></span><a class="pdf" id="chapPdf" target="_blank" rel="noopener">Книга в PDF ↗</a></div>
 <section id="v-mono">
@@ -171,12 +173,21 @@ label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:point
  <h2 style="margin-top:28px">Книги</h2>
  <p class="sub">PDF для чтения: из них взят весь материал тренажёра. Прогресс карточек и монологов хранится отдельно по каждой главе.</p>
  <div class="books" id="books"></div>
+ <p class="sub" id="appver" hidden style="margin-top:24px"></p>
 </section>
 </main>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
 {
-const D = JSON.parse(document.getElementById('data').textContent);
+const D0 = JSON.parse(document.getElementById('data').textContent);
+// Android-приложение: плагины Capacitor; новые материалы и PDF берутся с сайта
+const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const PL = NATIVE ? CAP.Plugins : {};
+const SITE = 'https://pro100dobriu4elovek-dotcom.github.io/espanol-b2c1/';
+const RELEASES = 'https://api.github.com/repos/pro100dobriu4elovek-dotcom/espanol-b2c1/releases/latest';
+let D = D0;
+if(NATIVE) try{ const c = JSON.parse(localStorage.getItem('esb2c1.data') || 'null'); if(c && c.schema === D0.schema && c.v > D0.v && c.CHAPTERS && c.COMMON) D = c }catch(e){}
+const pdfUrl = p => NATIVE && !/^https?:/.test(p) ? SITE + p : p;
 const CM = D.COMMON, CH = D.CHAPTERS;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -203,10 +214,10 @@ function drawChaps(){
   $('chapTitle').textContent = C.title; $('chapRu').textContent = '— ' + C.ru;
   const h = store.get('hist', []).filter(x => x.c === C.id).length;
   $('chapProg').textContent = `Выучено карточек: ${C.decks.reduce((n,d) => n + learnedIn(d), 0)} из ${C.decks.reduce((n,d) => n + d.cards.length, 0)} · монологов: ${h}`;
-  $('chapPdf').href = C.pdf;
+  $('chapPdf').href = pdfUrl(C.pdf);
 }
 $('chaps').addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.dataset.c !== C.id) setChapter(b.dataset.c) });
-$('books').innerHTML = CH.map(ch => `<a href="${esc(ch.pdf)}" target="_blank" rel="noopener"><span><b>${esc(ch.title)}</b><br>${esc(ch.ru)}</span><span>PDF ↗</span></a>`).join('');
+$('books').innerHTML = CH.map(ch => `<a href="${esc(pdfUrl(ch.pdf))}" target="_blank" rel="noopener"><span><b>${esc(ch.title)}</b><br>${esc(ch.ru)}</span><span>PDF ↗</span></a>`).join('');
 
 // ---------- matching ----------
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zñ ]/g,' ');
@@ -295,9 +306,47 @@ $('go').onclick = () => {
 
 // speech recognition: Claude dictation in the artifact, Web Speech API in a browser
 let micOn = false, micAuto = false, dict = null, sr = null, base = '';
+// Android: системное распознавание речи Google; без интернета работает, если скачан испанский языковой пакет
+const NSR = NATIVE && PL.SpeechRecognition;
+let nCur = '', nWait = null, nPoll = null, nStarting = false, nReady = null;
+function nShow(){ $('speech').value = base + (nCur ? (base ? ' ' : '') + nCur : ''); markTargets() }
+function nCommit(){ if(nCur){ base = (base ? base.replace(/\s*$/,' ') : '') + nCur.trim(); nCur = '' } }
+async function nRun(){
+  nStarting = true; nCur = '';
+  try{ await NSR.start({language: lang(), maxResults: 1, partialResults: true, popup: false}) }catch(e){}
+  nStarting = false;
+}
+// распознаватель Android сам останавливается на паузах: дожидаемся итогового текста и запускаем снова
+function nNext(ms){ clearTimeout(nWait); nWait = setTimeout(() => { nWait = null; nCommit(); nShow(); if(micOn) nRun() }, ms) }
+function nFail(msg){ setMic(false); $('mic').hidden = true; micAuto = false; $('michint').textContent = msg }
+async function nInit(){
+  try{
+    const a = await NSR.available();
+    if(!a.available){ nFail('На телефоне нет службы распознавания речи. Установите приложение Google и включите в нём голосовой ввод.'); return false }
+    let p = await NSR.checkPermissions();
+    if(p.speechRecognition !== 'granted') p = await NSR.requestPermissions();
+    if(p.speechRecognition !== 'granted'){ nFail('Нет доступа к микрофону. Разрешите его: Настройки телефона → Приложения → Español B2–C1 → Разрешения.'); return false }
+    NSR.addListener('partialResults', d => { const t = d && d.matches && d.matches[0]; if(!t || !micOn) return; nCur = t; nShow(); if(nWait) nNext(150) });
+    NSR.addListener('listeningState', st => { if(st && st.status === 'stopped' && micOn) nNext(900) });
+    return true;
+  }catch(e){ nFail('Распознавание речи недоступно. Надиктуйте текст микрофоном на клавиатуре телефона.'); return false }
+}
+async function nStart(){
+  if(!nReady) nReady = nInit();
+  if(!await nReady){ nReady = null; return }
+  base = $('speech').value.trim(); nCur = '';
+  setMic(true); nRun();
+  clearInterval(nPoll);
+  nPoll = setInterval(async () => {
+    if(!micOn || nWait || nStarting) return;
+    try{ const r = await NSR.isListening(); if(!r.listening && micOn && !nWait && !nStarting) nNext(300) }catch(e){}
+  }, 1500);
+}
+function nStop(){ clearTimeout(nWait); nWait = null; clearInterval(nPoll); NSR.stop().catch(() => {}); nCommit(); nShow() }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function setMic(on){ micOn = on; $('mic').textContent = on ? 'Остановить распознавание' : 'Распознавать речь'; $('mic').classList.toggle('main', on); $('mic').classList.toggle('ghost', !on); }
 function startMic(){
+  if(NSR){ nStart(); return }
   if(dict){
     base = $('speech').value;
     dict.start().catch(e => { setMic(false); if(e && e.code === 'not_granted'){ $('mic').hidden = true; micAuto = false } });
@@ -311,9 +360,9 @@ function startMic(){
   sr.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ setMic(false); $('mic').hidden = true; micAuto = false; $('michint').textContent = 'Распознавание речи недоступно. Надиктуйте текст микрофоном на клавиатуре телефона.' } };
   try{ sr.start(); setMic(true) }catch(e){}
 }
-function stopMic(){ if(!micOn) return; setMic(false); if(dict) dict.stop().catch(()=>{}); if(sr) try{ sr.stop() }catch(e){} }
+function stopMic(){ if(!micOn) return; setMic(false); if(NSR) nStop(); if(dict) dict.stop().catch(()=>{}); if(sr) try{ sr.stop() }catch(e){} }
 $('mic').onclick = () => { if(micOn){ micAuto = false; stopMic() } else { micAuto = true; startMic() } };
-if(SR){ $('mic').hidden = false; micAuto = true }
+if(SR || NSR){ $('mic').hidden = false; micAuto = true }
 if(window.claude && window.claude.use){
   window.claude.use('dictation').then(d => {
     if(!d) return; dict = d; $('mic').hidden = false; micAuto = true;
@@ -383,27 +432,40 @@ function drawText(){
   $('tnote').textContent = t.note;
   $('texp').innerHTML = t.expressions.map(([es,ru]) => `<div><span class="w">${esc(es)}</span><br>${esc(ru)}</div>`).join('');
 }
-$('ttopic').onchange = () => { window.speechSynthesis && speechSynthesis.cancel(); cset('ttopic', +$('ttopic').value); drawText() };
+$('ttopic').onchange = () => { hush(); cset('ttopic', +$('ttopic').value); drawText() };
 $('retell').onclick = () => { const on = $('ttext').classList.toggle('retell'); $('retell').setAttribute('aria-pressed', on); $('retell').classList.toggle('main', on); $('retell').classList.toggle('ghost', !on); };
 function voice(){
   const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
   return vs.find(v => v.lang.replace('_','-') === lang()) || vs.find(v => /es-(US|MX|419)/.test(v.lang.replace('_','-'))) || vs[0];
 }
+// озвучка: в Android-приложении — синтезатор речи телефона, в браузере — Web Speech API
+const NTTS = NATIVE && PL.TextToSpeech;
+const canSpeak = !!(NTTS || window.speechSynthesis);
+let ttsGen = 0, ttsWarned = false;
+function hush(){ ttsGen++; document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking')); if(NTTS) NTTS.stop().catch(() => {}); else if(window.speechSynthesis) speechSynthesis.cancel() }
 function speak(text, rate, onend){
+  if(NTTS){
+    const g = ttsGen;
+    NTTS.speak({text, lang: lang(), rate: rate || 1}).then(() => { if(g === ttsGen && onend) onend() }).catch(e => {
+      if(g !== ttsGen) return; ttsGen++; document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking'));
+      if(!ttsWarned && /not supported/i.test(String(e && e.message || e))){ ttsWarned = true; if(confirm('На телефоне не установлен испанский голос для озвучки. Открыть настройки, чтобы скачать его?')) NTTS.openInstall().catch(() => {}) }
+    });
+    return true;
+  }
   if(!window.speechSynthesis) return false;
   const u = new SpeechSynthesisUtterance(text); u.lang = lang(); const v = voice(); if(v) u.voice = v; u.rate = rate || 1;
-  if(onend) u.onend = onend; speechSynthesis.speak(u); return true;
+  const g = ttsGen; if(onend) u.onend = () => { if(g === ttsGen) onend() }; speechSynthesis.speak(u); return true;
 }
 function readText(rate){
-  speechSynthesis.cancel();
+  hush();
   const ps = [...$('ttext').querySelectorAll('p')];
   const next = i => { ps.forEach(p => p.classList.remove('speaking')); if(i >= ps.length) return; ps[i].classList.add('speaking'); speak(ps[i].textContent, rate, () => next(i+1)); };
   next(0);
 }
-if(!window.speechSynthesis){ $('say').hidden = $('slow').hidden = $('csay').hidden = true }
+if(!canSpeak){ $('say').hidden = $('slow').hidden = $('csay').hidden = true }
 $('say').onclick = () => readText(1);
 $('slow').onclick = () => readText(.75);
-$('ttext').addEventListener('click', e => { const p = e.target.closest('p'); if(p && window.speechSynthesis){ speechSynthesis.cancel(); document.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking')); p.classList.add('speaking'); speak(p.textContent, .9, () => p.classList.remove('speaking')) } });
+$('ttext').addEventListener('click', e => { const p = e.target.closest('p'); if(p && canSpeak){ hush(); p.classList.add('speaking'); speak(p.textContent, .9, () => p.classList.remove('speaking')) } });
 
 // ---------- cards (Leitner) ----------
 let DECKS = [], cur = null;
@@ -434,7 +496,7 @@ function reveal(){ $('cb').hidden = false; $('ce').hidden = !cur.ex; $('grade').
 function grade(ok){ const k = key(cur); box[k] = ok ? (box[k]||0) + 1 : 0; store.set('box', box); cur = pick(); drawCard(); drawChaps() }
 $('show').onclick = reveal; $('card').onclick = () => { if($('cb').hidden) reveal() };
 $('yes').onclick = () => grade(true); $('no').onclick = () => grade(false);
-$('csay').onclick = () => { speechSynthesis.cancel(); speak(cur.es.replace(/\(.*?\)|\+.*?(?=\/|$)|\.\.\./g,' '), .9) };
+$('csay').onclick = () => { hush(); speak(cur.es.replace(/\(.*?\)|\+.*?(?=\/|$)|\.\.\./g,' '), .9) };
 $('deck').onchange = () => { cset('deck', $('deck').value); cur = null; drawCard() };
 $('dir').value = store.get('dir', 'ru');
 $('dir').onchange = () => { store.set('dir', $('dir').value); drawCard() };
@@ -463,7 +525,7 @@ $('rlist').addEventListener('keydown', e => { const a = e.target.closest('.ans')
 // ---------- chapter switching ----------
 function setChapter(id){
   C = CH.find(c => c.id === id) || CH[0]; store.set('chap', C.id);
-  window.speechSynthesis && speechSynthesis.cancel();
+  hush();
   TOPICS = C.topics.concat([FREE]);
   $('topic').innerHTML = TOPICS.map((t,i) => `<option value="${i}">${esc(t.title)}${t.ru?' — '+esc(t.ru):''}</option>`).join('');
   $('topic').value = Math.min(cget('topic', 0), TOPICS.length - 1);
@@ -511,6 +573,35 @@ applyPal(store.get('pal', 'boloto'));
 // старые колоды общего раздела сохраняют прогресс: ключи syn|…, cli|… и т. д. не менялись
 setChapter(C.id); resetClock();
 show(location.hash.slice(1) || 'mono');
+
+// ---------- Android-приложение ----------
+function banner(text, btn, act){ $('updText').textContent = text; $('updBtn').textContent = btn; $('updBtn').onclick = act; $('upd').hidden = false }
+$('updX').onclick = () => { $('upd').hidden = true };
+const verNum = v => String(v || '').replace(/^[^\d]+/, '').split('.').slice(0, 3).reduce((a, x, i) => a + (parseInt(x) || 0) * [1e6, 1e3, 1][i], 0);
+async function checkUpdates(){
+  // новые темы и правки: data.json с сайта, без переустановки приложения
+  try{
+    const r = await fetch(SITE + 'data.json', {cache: 'no-store'});
+    if(r.ok){ const nd = await r.json(); if(nd && nd.schema === D0.schema && nd.v > D.v && nd.CHAPTERS && nd.COMMON){ localStorage.setItem('esb2c1.data', JSON.stringify(nd)); banner('Загружены новые материалы.', 'Обновить', () => location.reload()) } }
+  }catch(e){}
+  // новая версия самого приложения: последний релиз на GitHub
+  try{
+    const info = await PL.App.getInfo();
+    $('appver').textContent = `Версия приложения ${info.version}. Новые темы приходят с сайта сами, о новой версии приложения появится сообщение вверху.`; $('appver').hidden = false;
+    const r = await fetch(RELEASES, {cache: 'no-store', headers: {Accept: 'application/vnd.github+json'}});
+    if(r.ok){
+      const rel = await r.json(), apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+      if(apk && verNum(rel.tag_name) > verNum(info.version)) banner(`Вышла новая версия приложения ${rel.tag_name.replace(/^[^\d]+/, '')}.`, 'Скачать', () => PL.Browser.open({url: apk.browser_download_url}));
+    }
+  }catch(e){}
+}
+if(NATIVE){
+  // PDF и прочие внешние ссылки открываются в браузере телефона
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="http"]'); if(a && PL.Browser){ e.preventDefault(); PL.Browser.open({url: a.href}).catch(() => {}) } });
+  // кнопка «Назад»: из любой вкладки — к монологу, с монолога — выход
+  if(PL.App) PL.App.addListener('backButton', () => { const v = views.find(x => !$('v-' + x).hidden); if(v && v !== 'mono') show('mono'); else PL.App.exitApp() });
+  setTimeout(checkUpdates, 1500);
+}
 }
 </script>
 </body>
